@@ -209,8 +209,8 @@ def wskazniki():
 def baza_regul():
     # Te same tabele co w matlab/zbuduj_mamdani.m: S = sprzedaj, T = trzymaj, K = kup.
     tabele = {
-        "zmienność NISKA": ["TKK", "STK", "SST"],
-        "zmienność ŚREDNIA": ["TKK", "STK", "STT"],
+        "zmienność NISKA": ["TKK", "TTK", "SST"],
+        "zmienność ŚREDNIA": ["TKK", "TTK", "STT"],
         "zmienność WYSOKA": ["TTT", "STT", "SST"],
     }
     wiersze = ["wyprzedany", "neutralny", "wykupiony"]

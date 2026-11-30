@@ -64,9 +64,9 @@ Cały kod systemu rozmytego leży w jednym folderze `matlab/`, żeby dało się 
 
 Stan na 30 listopada 2026 (wszystkie skrypty uruchomione w MATLAB-ie R2026b z Fuzzy Logic Toolbox):
 
-- Oba bloki to nadal **szkic**: działają, ale nie były strojone.
+- Oba bloki działają. Wykonane strojenie i sprawdzone ustawienia są opisane w `docs/STROJENIE.md`.
 - **Mamdani:** wszystkie 6 scenariuszy z `demo_mamdani` daje oczekiwany odczyt. Na danych historycznych
-  system wskazuje „kup” w 16% dni, „trzymaj” w 69% i „sprzedaj” w 15%.
+  system wskazuje „kup” w 20% dni, „trzymaj” w 76% i „sprzedaj” w 4% (po zmianie reguły ze strojenia).
 - **ANFIS:** błąd RMSE na danych testowych 1,86 punktu procentowego. To lepiej niż prognozy naiwne
   („jutro = dziś” 2,19; „jutro = średnia z 14 dni” 1,98), ale minimalnie gorzej niż zwykła regresja
   liniowa (1,84).
@@ -74,7 +74,7 @@ Stan na 30 listopada 2026 (wszystkie skrypty uruchomione w MATLAB-ie R2026b z Fu
   powoli rośnie. Model jest w praktyce dopasowaniem z pierwszego kroku (najmniejsze kwadraty).
   To jest główny temat do strojenia: liczba zbiorów, krok uczenia, inne wejścia.
 - **Hybryda prawie nie zmienia rekomendacji:** średnia różnica między wersją z ANFIS i bez niego to
-  1,3 punktu, a różnica powyżej 20 punktów wystąpiła w 5 z 372 dni testowych. Zbiory zmiennej
+  1,5 punktu, a różnica powyżej 20 punktów wystąpiła w 8 z 372 dni testowych. Zbiory zmiennej
   „zmiennosc” są szerokie, więc prognoza zwykle wpada w ten sam zbiór co dzisiejsza średnia.
 - Wykresy z ostatniego uruchomienia są w `matlab/wykresy/`, a systemy w plikach `.fis` w folderze `matlab/`.
 

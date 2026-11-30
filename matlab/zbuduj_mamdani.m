@@ -54,17 +54,20 @@ function fis = zbuduj_mamdani()
     %   - idziemy z trendem: w trendzie wzrostowym kupujemy, w spadkowym sprzedajemy,
     %   - RSI koryguje moment: nie kupujemy rynku wykupionego, nie sprzedajemy wyprzedanego,
     %   - im wyzsza zmiennosc, tym ostrozniej z kupowaniem.
+    %   - w trendzie spadkowym przy neutralnym RSI sprzedajemy tylko wtedy, gdy zmiennosc jest
+    %     wysoka. Przy niskiej i sredniej trzymamy: to zmiana ze strojenia (docs/STROJENIE.md),
+    %     bo wczesniej system kazal sprzedawac tuz po dolku, gdy cena juz odbijala.
     S = 1;  % sprzedaj
     T = 2;  % trzymaj
     K = 3;  % kup
 
     %                trend:  spadkowy  boczny  wzrostowy
     tabela(:, :, 1) = [         T        K        K      % RSI wyprzedany     zmiennosc NISKA
-                                S        T        K      % RSI neutralny
+                                T        T        K      % RSI neutralny
                                 S        S        T ];   % RSI wykupiony
 
     tabela(:, :, 2) = [         T        K        K      % RSI wyprzedany     zmiennosc SREDNIA
-                                S        T        K      % RSI neutralny
+                                T        T        K      % RSI neutralny
                                 S        T        T ];   % RSI wykupiony
 
     tabela(:, :, 3) = [         T        T        T      % RSI wyprzedany     zmiennosc WYSOKA
