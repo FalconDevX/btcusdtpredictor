@@ -11,13 +11,13 @@ const instrument = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
-  title: "BTC/USDT — podgląd danych",
-  description: "Podgląd zakresu danych do projektu FIS: dzienne świece BTC/USDT z Binance.",
+  title: "BTC/USDT — data preview",
+  description: "Data range preview for the FIS project: daily BTC/USDT candles from Binance.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="pl" className={`${geist.variable} ${geistMono.variable} ${instrument.variable}`}>
+    <html lang="en" className={`${geist.variable} ${geistMono.variable} ${instrument.variable}`}>
       <body className="bg-tlo font-sans text-tekst antialiased">{children}</body>
     </html>
   );

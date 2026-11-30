@@ -20,8 +20,8 @@ async function Dane() {
   return (
     <>
       <p className="-mt-1 text-sm text-cichy">
-        Świece dzienne z Binance · plik{" "}
-        <code className="font-mono text-[12px] text-tekst">{wynik.plik}</code> · pobrano {wynik.zmodyfikowano}
+        Daily candles from Binance · file{" "}
+        <code className="font-mono text-[12px] text-tekst">{wynik.plik}</code> · downloaded {wynik.zmodyfikowano}
       </p>
       <Podglad swiece={wynik.swiece} kontrole={wynik.kontrole} dniOpoznienia={wynik.dniOpoznienia} />
     </>
@@ -33,14 +33,14 @@ export default function Strona() {
     <main className="mx-auto flex max-w-6xl flex-col gap-5 px-5 pb-24 pt-12">
       <header className="border-b border-kreska pb-7">
         <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-zloto">
-          Projekt FIS
+          FIS project
         </p>
         <h1 className="mt-3 font-display text-6xl leading-none tracking-tight">
           BTC<span className="px-1 text-cichy">/</span>USDT
         </h1>
       </header>
 
-      <Suspense fallback={<p className="text-sm text-cichy">Wczytywanie danych…</p>}>
+      <Suspense fallback={<p className="text-sm text-cichy">Loading data…</p>}>
         <Dane />
       </Suspense>
     </main>

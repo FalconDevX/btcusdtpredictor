@@ -45,8 +45,16 @@ trzeba uruchomić skrypt pobierający i wypchnąć nowy plik.
 
 ## Uruchomienie systemu rozmytego
 
-Kod bloków ANFIS i Mamdani jeszcze nie istnieje. Ta sekcja zostanie uzupełniona o wymagane środowisko,
-biblioteki i kolejność uruchomienia, gdy zespół wybierze narzędzie (MATLAB lub Python).
+Wymagany jest MATLAB z dodatkiem Fuzzy Logic Toolbox (projekt powstaje w wersji R2026b).
+
+1. Otwórz w MATLAB-ie folder `matlab/`.
+2. Wpisz w oknie poleceń `demo_mamdani`.
+
+Skrypt buduje system Mamdani, wypisuje tabelę scenariuszy, rysuje funkcje przynależności, powierzchnie
+wnioskowania i symulację na danych historycznych. Wykresy zapisuje w `matlab/wykresy/`, a sam system
+w pliku `matlab/rekomendacja_btc.fis`, który można otworzyć w aplikacji Fuzzy Logic Designer.
+
+Blok Mamdani jest na razie szkicem, a blok ANFIS jeszcze nie istnieje.
 
 ## Zastrzeżenie
 

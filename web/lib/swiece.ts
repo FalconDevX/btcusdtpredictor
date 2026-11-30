@@ -36,7 +36,7 @@ const PLIK = path.join(process.cwd(), "..", "data", "btcusdt_1d.csv");
 export function wczytajSwiece(): WynikWczytania {
   const plik = "data/btcusdt_1d.csv";
   if (!existsSync(PLIK)) {
-    return { ok: false, plik, blad: "Nie ma pliku z danymi. Uruchom: node data/pobierz_swiece.mjs" };
+    return { ok: false, plik, blad: "The data file is missing. Run: node data/pobierz_swiece.mjs" };
   }
 
   const linie = readFileSync(PLIK, "utf8").trim().split(/\r?\n/).slice(1);
@@ -51,11 +51,11 @@ export function wczytajSwiece(): WynikWczytania {
       /^\d{4}-\d{2}-\d{2}$/.test(pola[0]) &&
       [o, h, l, c, v].every((x) => Number.isFinite(x));
     if (poprawna) swiece.push({ d: pola[0], o, h, l, c, v });
-    else zleWiersze.push(`wiersz ${nr + 2}`);
+    else zleWiersze.push(`row ${nr + 2}`);
   });
 
   if (swiece.length === 0) {
-    return { ok: false, plik, blad: "Plik z danymi jest pusty albo ma zły format." };
+    return { ok: false, plik, blad: "The data file is empty or has the wrong format." };
   }
 
   const luki: string[] = [];
@@ -66,7 +66,7 @@ export function wczytajSwiece(): WynikWczytania {
   swiece.forEach((s, i) => {
     if (i > 0) {
       const roznica = Math.round((Date.parse(s.d) - Date.parse(swiece[i - 1].d)) / DZIEN_MS);
-      if (roznica > 1) luki.push(`${swiece[i - 1].d} → ${s.d} (brak ${roznica - 1} dni)`);
+      if (roznica > 1) luki.push(`${swiece[i - 1].d} → ${s.d} (${roznica - 1} days missing)`);
       if (roznica < 1) duplikaty.push(s.d);
     }
     const cenySpojne = s.l > 0 && s.h >= Math.max(s.o, s.c) && s.l <= Math.min(s.o, s.c);
@@ -75,15 +75,15 @@ export function wczytajSwiece(): WynikWczytania {
   });
 
   const kontrole: Kontrola[] = [
-    { nazwa: "Luki w datach", opis: "Każdy dzień powinien mieć swoją świecę.", znalezione: luki },
-    { nazwa: "Powtórzone daty", opis: "Ta sama data nie może wystąpić dwa razy.", znalezione: duplikaty },
-    { nazwa: "Nieczytelne wiersze", opis: "Wiersze z pustymi lub nieliczbowymi polami.", znalezione: zleWiersze },
+    { nazwa: "Date gaps", opis: "Every day should have its own candle.", znalezione: luki },
+    { nazwa: "Repeated dates", opis: "The same date must not appear twice.", znalezione: duplikaty },
+    { nazwa: "Unreadable rows", opis: "Rows with empty or non-numeric fields.", znalezione: zleWiersze },
     {
-      nazwa: "Niespójne ceny",
-      opis: "Maksimum musi być najwyższą, a minimum najniższą ceną dnia.",
+      nazwa: "Inconsistent prices",
+      opis: "High must be the highest and low the lowest price of the day.",
       znalezione: zleCeny,
     },
-    { nazwa: "Zerowy wolumen", opis: "Dzień bez handlu oznacza przerwę giełdy.", znalezione: zerowyWolumen },
+    { nazwa: "Zero volume", opis: "A day without trading means an exchange outage.", znalezione: zerowyWolumen },
   ];
 
   // Ostatnia pełna świeca to wczorajsza (dzisiejsza jeszcze się nie zamknęła).

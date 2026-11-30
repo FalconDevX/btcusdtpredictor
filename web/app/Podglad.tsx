@@ -12,25 +12,12 @@ import type { Kontrola, Swieca } from "@/lib/swiece";
 
 // ---------- Pomocnicze: formatowanie ----------
 
-const MIESIACE = [
-  "sty",
-  "lut",
-  "mar",
-  "kwi",
-  "maj",
-  "cze",
-  "lip",
-  "sie",
-  "wrz",
-  "paź",
-  "lis",
-  "gru",
-];
+const MIESIACE = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 function liczba(n: number, miejsca = 0) {
   const [calosc, ulamek] = n.toFixed(miejsca).split(".");
-  const zGrupami = calosc.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
-  return ulamek ? `${zGrupami},${ulamek}` : zGrupami;
+  const zGrupami = calosc.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return ulamek ? `${zGrupami}.${ulamek}` : zGrupami;
 }
 
 function dataPl(d: string) {
@@ -39,10 +26,8 @@ function dataPl(d: string) {
 }
 
 function wolumenKrotko(v: number) {
-  if (v >= 1e6) return `${liczba(v / 1e6, v % 1e6 === 0 ? 0 : 1)} mln`;
-  return v >= 1000
-    ? `${liczba(v / 1000, v % 1000 === 0 ? 0 : 1)} tys.`
-    : liczba(v);
+  if (v >= 1e6) return `${liczba(v / 1e6, v % 1e6 === 0 ? 0 : 1)}M`;
+  return v >= 1000 ? `${liczba(v / 1000, v % 1000 === 0 ? 0 : 1)}k` : liczba(v);
 }
 
 // ---------- Pomocnicze: skale i podziałki ----------
@@ -153,7 +138,9 @@ function useSzerokosc<T extends HTMLElement>() {
   return [ref, szerokosc] as const;
 }
 
-const MARGINES = { l: 64, p: 16, g: 12, d: 26 };
+const MARGINES = { l: 78, p: 16, g: 12, d: 26 };
+const SZER_PANELU_OSI = 64; // panel osi ceny po lewej
+const X_ETYKIET = 54; // prawa krawędź etykiet osi pionowej
 
 // ---------- Wykres ceny: świece albo linia zamknięcia ----------
 
@@ -201,7 +188,7 @@ function WykresCeny({
       e.preventDefault();
       const pole = svg!.getBoundingClientRect();
       // Kursor nad panelem osi ceny: kółko rozciąga i ściska oś pionową.
-      if (e.clientX - pole.left < MARGINES.l) {
+      if (e.clientX - pole.left < SZER_PANELU_OSI + 6) {
         ustawSkaleY((stara) =>
           Math.min(8, Math.max(0.1, stara * Math.exp(e.deltaY * 0.0015))),
         );
@@ -285,7 +272,7 @@ function WykresCeny({
         width={W}
         height={H}
         role="img"
-        aria-label="Wykres ceny BTC/USDT w wybranym zakresie"
+        aria-label="BTC/USDT price chart for the selected range"
       >
         <defs>
           <clipPath id={idPola}>
@@ -298,7 +285,7 @@ function WykresCeny({
           className="panel-osi"
           x={0}
           y={MARGINES.g - 8}
-          width={MARGINES.l - 6}
+          width={SZER_PANELU_OSI}
           height={poleH + 16}
           rx={8}
           onPointerDown={(e) => {
@@ -315,7 +302,7 @@ function WykresCeny({
           onDoubleClick={() => ustawSkaleY(1)}
         >
           <title>
-            Oś ceny: kółko lub przeciągnięcie zmienia skalę, dwuklik przywraca
+            Price axis: scroll or drag to rescale, double-click to reset
           </title>
         </rect>
 
@@ -330,7 +317,7 @@ function WykresCeny({
             />
             <text
               className="os"
-              x={MARGINES.l - 8}
+              x={X_ETYKIET}
               y={y(t)}
               textAnchor="end"
               dominantBaseline="middle"
@@ -444,20 +431,20 @@ function WykresCeny({
         >
           <strong>{w.etykieta ?? dataPl(w.d)}</strong>
           <dl>
-            <dt>Otwarcie</dt>
+            <dt>Open</dt>
             <dd>{liczba(w.o, 2)}</dd>
-            <dt>Maksimum</dt>
+            <dt>High</dt>
             <dd>{liczba(w.h, 2)}</dd>
-            <dt>Minimum</dt>
+            <dt>Low</dt>
             <dd>{liczba(w.l, 2)}</dd>
-            <dt>Zamknięcie</dt>
+            <dt>Close</dt>
             <dd>{liczba(w.c, 2)}</dd>
-            <dt>Zmiana</dt>
+            <dt>Change</dt>
             <dd>
               {w.c >= w.o ? "▲ +" : "▼ −"}
               {liczba(Math.abs((w.c / w.o - 1) * 100), 2)}%
             </dd>
-            <dt>Wolumen</dt>
+            <dt>Volume</dt>
             <dd>{liczba(w.v)} BTC</dd>
           </dl>
         </div>
@@ -500,7 +487,7 @@ function WykresWolumenu({
         width={W}
         height={H}
         role="img"
-        aria-label="Wykres dziennego wolumenu w BTC w wybranym zakresie"
+        aria-label="Volume in BTC for the selected range"
       >
         {ticki.map((t) => (
           <g key={t}>
@@ -513,7 +500,7 @@ function WykresWolumenu({
             />
             <text
               className="os"
-              x={MARGINES.l - 8}
+              x={X_ETYKIET}
               y={y(t)}
               textAnchor="end"
               dominantBaseline="middle"
@@ -571,8 +558,9 @@ function Przeglad({
     null,
   );
   const H = 96;
+  const BOK = 2; // wąski margines, żeby krawędzie zaznaczenia nie były ucięte
   const n = dane.length;
-  const poleW = Math.max(10, W - MARGINES.l - MARGINES.p);
+  const poleW = Math.max(10, W - BOK - BOK);
   const gora = 8;
   const poleH = H - gora - MARGINES.d;
 
@@ -581,7 +569,7 @@ function Przeglad({
     return { min: Math.min(...ceny), max: Math.max(...ceny) };
   }, [dane]);
 
-  const x = (i: number) => MARGINES.l + (i / (n - 1)) * poleW;
+  const x = (i: number) => BOK + (i / (n - 1)) * poleW;
   const y = (v: number) =>
     gora +
     (1 - (Math.log(v) - Math.log(min)) / (Math.log(max) - Math.log(min))) *
@@ -600,7 +588,7 @@ function Przeglad({
   const indeks = (e: React.PointerEvent<SVGSVGElement>) => {
     const pole = e.currentTarget.getBoundingClientRect();
     const i = Math.round(
-      ((e.clientX - pole.left - MARGINES.l) / poleW) * (n - 1),
+      ((e.clientX - pole.left - BOK) / poleW) * (n - 1),
     );
     return Math.min(n - 1, Math.max(0, i));
   };
@@ -616,7 +604,7 @@ function Przeglad({
         width={W}
         height={H}
         role="img"
-        aria-label="Cały zakres danych; przeciągnij, żeby wybrać okres"
+        aria-label="Full data range; drag to select a period"
         onPointerDown={(e) => {
           e.currentTarget.setPointerCapture(e.pointerId);
           const i = indeks(e);
@@ -655,8 +643,8 @@ function Przeglad({
         />
         <line
           className="podstawa"
-          x1={MARGINES.l}
-          x2={W - MARGINES.p}
+          x1={BOK}
+          x2={W - BOK}
           y1={H - MARGINES.d}
           y2={H - MARGINES.d}
         />
@@ -751,9 +739,9 @@ export default function Podglad({
     [swiece],
   );
   const skroty: { nazwa: string; a: number; b: number }[] = [
-    { nazwa: "Cały zakres", a: 0, b: ostatni },
-    { nazwa: "Ostatnie 90 dni", a: Math.max(0, ostatni - 89), b: ostatni },
-    { nazwa: "Ostatnie 12 mies.", a: Math.max(0, ostatni - 364), b: ostatni },
+    { nazwa: "All", a: 0, b: ostatni },
+    { nazwa: "Last 90 days", a: Math.max(0, ostatni - 89), b: ostatni },
+    { nazwa: "Last 12 months", a: Math.max(0, ostatni - 364), b: ostatni },
     ...lata.map((rok) => ({
       nazwa: rok,
       a: swiece.findIndex((s) => s.d.startsWith(rok)),
@@ -771,22 +759,22 @@ export default function Podglad({
   const okres = dobierzOkres(n);
   const swieceWykresu = useMemo(() => polaczSwiece(dane, okres), [dane, okres]);
   const nazwaOkresu = {
-    dzien: "dzienne",
-    tydzien: "tygodniowe",
-    miesiac: "miesięczne",
+    dzien: "daily",
+    tydzien: "weekly",
+    miesiac: "monthly",
   }[okres];
   const nazwaWolumenu = {
-    dzien: "dzienny",
-    tydzien: "tygodniowy",
-    miesiac: "miesięczny",
+    dzien: "daily",
+    tydzien: "weekly",
+    miesiac: "monthly",
   }[okres];
 
   // Proponowany w planie podział chronologiczny: 70% uczenie, 15% walidacja, 15% test.
   const nUcz = Math.floor(n * 0.7);
   const nWal = Math.floor(n * 0.15);
   const podzial = [
-    { nazwa: "Uczenie (70%)", a: 0, b: nUcz - 1 },
-    { nazwa: "Walidacja (15%)", a: nUcz, b: nUcz + nWal - 1 },
+    { nazwa: "Training (70%)", a: 0, b: nUcz - 1 },
+    { nazwa: "Validation (15%)", a: nUcz, b: nUcz + nWal - 1 },
     { nazwa: "Test (15%)", a: nUcz + nWal, b: n - 1 },
   ].filter((p) => p.b >= p.a);
 
@@ -816,13 +804,13 @@ export default function Podglad({
           role="status"
           className="rounded-2xl border border-zle/40 bg-pow px-5 py-3 text-sm text-zle"
         >
-          ⚠ Plik nie ma ostatnich {dniOpoznienia} dni. Odśwież dane:{" "}
+          ⚠ The file is missing the last {dniOpoznienia} days. Refresh the data:{" "}
           <code>node data/pobierz_swiece.mjs</code>
         </p>
       )}
       <section
         className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3"
-        aria-label="Wybór zakresu"
+        aria-label="Range selection"
       >
         <div className="flex flex-wrap gap-1.5">
           {skroty.map((s) => (
@@ -839,7 +827,7 @@ export default function Podglad({
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <label className={`flex items-center gap-2 ${etykieta}`}>
-            Od
+            From
             <input
               type="date"
               className={poleDaty}
@@ -852,7 +840,7 @@ export default function Podglad({
             />
           </label>
           <label className={`flex items-center gap-2 ${etykieta}`}>
-            Do
+            To
             <input
               type="date"
               className={poleDaty}
@@ -867,7 +855,7 @@ export default function Podglad({
           <div
             className="flex gap-1.5"
             role="group"
-            aria-label="Skala osi ceny"
+            aria-label="Price axis scale"
           >
             <button
               type="button"
@@ -875,7 +863,7 @@ export default function Podglad({
               aria-pressed={!log}
               onClick={() => ustawLog(false)}
             >
-              Liniowa
+              Linear
             </button>
             <button
               type="button"
@@ -883,7 +871,7 @@ export default function Podglad({
               aria-pressed={log}
               onClick={() => ustawLog(true)}
             >
-              Logarytmiczna
+              Log
             </button>
           </div>
         </div>
@@ -891,43 +879,43 @@ export default function Podglad({
 
       <section
         className="grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-kreska bg-kreska sm:grid-cols-3"
-        aria-label="Podsumowanie zakresu"
+        aria-label="Range summary"
       >
         <div className="bg-pow p-5">
-          <p className={etykieta}>Świece w zakresie</p>
+          <p className={etykieta}>Candles in range</p>
           <p className={duzaLiczba}>{liczba(n)}</p>
           <p className="mt-2 text-[13px] text-cichy">
-            z {liczba(swiece.length)} w pliku
+            of {liczba(swiece.length)} in file
           </p>
         </div>
         <div className="bg-pow p-5">
-          <p className={etykieta}>Okres</p>
+          <p className={etykieta}>Period</p>
           <p className="mt-2 font-display text-2xl leading-[1.5]">
             {dataPl(dane[0].d)} – {dataPl(dane[n - 1].d)}
           </p>
           <p className="mt-2 text-[13px] text-cichy">
-            świece dzienne, czas UTC
+            daily candles, UTC
           </p>
         </div>
         <div className="bg-pow p-5">
-          <p className={etykieta}>Zamknięcie w zakresie</p>
+          <p className={etykieta}>Close in range</p>
           <p className="mt-2 font-display text-2xl leading-[1.5]">
             {liczba(najnizsze)} – {liczba(najwyzsze)}
           </p>
           <p className="mt-2 text-[13px] text-cichy">
-            najniższe i najwyższe, USDT
+            lowest and highest, USDT
           </p>
         </div>
       </section>
 
       <section className={karta}>
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-          <h2 className={tytul}>Cena, świece {nazwaOkresu}</h2>
+          <h2 className={tytul}>Price, {nazwaOkresu} candles</h2>
           <p className={opis}>
             <span className="inline-block size-2.5 rounded-[2px] bg-zloto" />{" "}
-            wzrost (zamknięcie ≥ otwarcie)
+            up (close ≥ open)
             <span className="ml-3 inline-block size-2.5 rounded-[2px] bg-fiolet" />{" "}
-            spadek
+            down
           </p>
         </div>
         <WykresCeny
@@ -941,7 +929,7 @@ export default function Podglad({
           onCalyZakres={() => wybierz(0, ostatni)}
         />
         <h3 className={`mb-1 mt-5 ${etykieta}`}>
-          Wolumen {nazwaWolumenu} (BTC)
+          {nazwaWolumenu} volume (BTC)
         </h3>
         <WykresWolumenu
           dane={swieceWykresu}
@@ -952,9 +940,8 @@ export default function Podglad({
 
       <section className={karta}>
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-          <h2 className={tytul}>Cały plik</h2>
-          <p className={opis}>
-            Przeciągnij po wykresie, żeby wybrać okres. Skala logarytmiczna.
+                    <p className={opis}>
+            Drag to select a period. Log scale.
           </p>
         </div>
         <Przeglad dane={swiece} od={od} doo={doo} onZakres={wybierz} />
@@ -964,17 +951,17 @@ export default function Podglad({
         className={`grid grid-cols-1 gap-5 ${liczbaProblemow ? "lg:grid-cols-2" : ""}`}
       >
         <section className={karta}>
-          <h2 className={tytul}>Podział wybranego zakresu</h2>
+          <h2 className={tytul}>Split of the selected range</h2>
           <p className={`mb-4 mt-1 ${opis}`}>
-            Chronologicznie, bez losowania. Proporcje z planu projektu.
+            Chronological, no shuffling. Proportions from the project plan.
           </p>
           <table className="w-full border-collapse">
             <thead>
               <tr>
-                <th className={th}>Część</th>
-                <th className={th}>Od</th>
-                <th className={th}>Do</th>
-                <th className={`${th} text-right`}>Dni</th>
+                <th className={th}>Part</th>
+                <th className={th}>From</th>
+                <th className={th}>To</th>
+                <th className={`${th} text-right`}>Days</th>
               </tr>
             </thead>
             <tbody>
@@ -992,7 +979,7 @@ export default function Podglad({
 
         {liczbaProblemow > 0 && (
           <section className={karta}>
-            <h2 className={tytul}>Problemy w pliku z danymi</h2>
+            <h2 className={tytul}>Problems in the data file</h2>
             <table className="mt-4 w-full border-collapse">
               <tbody>
                 {kontrole
@@ -1023,9 +1010,9 @@ export default function Podglad({
         onToggle={(e) => ustawTabele(e.currentTarget.open)}
       >
         <summary className="cursor-pointer font-display text-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-zloto">
-          Tabela danych z wybranego zakresu
+          Data table for the selected range
           <span className="ml-2 font-mono text-[12px] text-cichy">
-            {liczba(n)} wierszy
+            {liczba(n)} rows
           </span>
         </summary>
         {tabelaOtwarta && (
@@ -1034,12 +1021,12 @@ export default function Podglad({
               <thead>
                 <tr>
                   {[
-                    "Data",
-                    "Otwarcie",
-                    "Maksimum",
-                    "Minimum",
-                    "Zamknięcie",
-                    "Wolumen (BTC)",
+                    "Date",
+                    "Open",
+                    "High",
+                    "Low",
+                    "Close",
+                    "Volume (BTC)",
                   ].map((k, i) => (
                     <th
                       key={k}

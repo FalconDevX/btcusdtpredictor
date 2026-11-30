@@ -41,8 +41,41 @@ rozmyty system wspomagania decyzji dla BTC/USDT, zbudowany jako hybryda ANFIS + 
   pomocnicze, nie część systemu rozmytego. Zanim zmienisz tam kod, przeczytaj `web/AGENTS.md`:
   ta wersja Next.js różni się od starszych.
 
-Kod systemu rozmytego i prezentacja dojdą po decyzji o narzędziu. Proponowany układ: `anfis/` (blok prognozy
-zmienności), `mamdani/` (blok decyzyjny), `analiza/` (scenariusze i wykresy), `prezentacja/` (PPTX).
+- `matlab/` — system rozmyty. Zespół wybrał MATLAB z Fuzzy Logic Toolbox. Szczegóły niżej.
+
+Prezentacja (PPTX) dojdzie później, w folderze `prezentacja/`.
+
+## System rozmyty w MATLAB-ie
+
+Cały kod systemu rozmytego leży w jednym folderze `matlab/`, żeby dało się go uruchomić bez ustawiania ścieżek.
+
+| Plik | Co robi |
+| --- | --- |
+| `policz_wskazniki.m` | Wczytuje `data/btcusdt_1d.csv` i liczy RSI, trend, zmienność i wolumen względny. |
+| `zbuduj_mamdani.m` | Tworzy system Mamdani: 3 wejścia, 1 wyjście, 27 reguł zapisanych jako tabela relacji. |
+| `demo_mamdani.m` | Buduje system, liczy scenariusze, rysuje funkcje przynależności, powierzchnie i symulację w czasie. |
+
+Stan na dziś:
+
+- Blok Mamdani to **szkic**. Parametry funkcji przynależności i tabela reguł są propozycją wyjściową.
+- `policz_wskazniki.m` jest uruchomiony i sprawdzony na danych (2476 dni, bez pustych wartości).
+- `zbuduj_mamdani.m` i `demo_mamdani.m` **nie były jeszcze uruchomione**, bo na komputerze, na którym powstały,
+  nie było zainstalowanego Fuzzy Logic Toolbox. Pierwsze uruchomienie może wymagać poprawek.
+- Bloku ANFIS jeszcze nie ma. Do czasu jego powstania wejście „zmienność” dostaje dzisiejszą zmienność.
+
+Zasady dla tego folderu:
+
+- Wymagany jest MATLAB z Fuzzy Logic Toolbox. Uruchamianie z wiersza poleceń:
+  `matlab -batch "demo_mamdani"` z folderu `matlab/`.
+- Bazę wiedzy zmieniaj tylko w tabeli relacji w `zbuduj_mamdani.m`. Lista reguł generuje się z niej sama,
+  więc tabela na slajdzie i reguły w systemie zawsze są zgodne.
+- Nazwy zmiennych i zbiorów rozmytych są po polsku bez znaków diakrytycznych (np. `zmiennosc`, `wzrostowy`),
+  bo pojawiają się na wykresach wklejanych do polskiej prezentacji.
+- Każdą zmianę zbiorów lub reguł zapisz w `docs/STROJENIE.md` i uruchom ponownie `demo_mamdani`,
+  żeby sprawdzić, czy scenariusze nadal dają oczekiwany wynik.
+- Pisz prosty kod: pętle i jawne wzory zamiast skrótów, których nie da się wytłumaczyć na obronie.
+- Blok ANFIS dodaj jako osobne pliki w tym samym folderze (`zbuduj_anfis.m`, `demo_anfis.m`) i podłącz jego
+  wyjście jako wejście „zmienność” systemu Mamdani.
 
 ## Co jest do zrobienia
 

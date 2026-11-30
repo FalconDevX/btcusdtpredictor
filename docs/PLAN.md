@@ -115,7 +115,9 @@ Kroki budowy:
 
 ## Otwarte decyzje zespołu
 
-- [ ] MATLAB (Fuzzy Logic Toolbox) czy Python (scikit-fuzzy plus biblioteka lub własna implementacja ANFIS)?
+- [x] Narzędzie: MATLAB z Fuzzy Logic Toolbox (kod w `matlab/`).
+- [ ] Zakres zmiennej „trend”: w danych wychodzi poza ±30% w 110 z 2476 dni (skrajnie od −48% do +75%).
+      Zostawić przycinanie do ±30% czy poszerzyć zakres?
 - [ ] Potwierdzić u prowadzącej, że układ z dwoma blokami (ANFIS + Mamdani) jest w porządku.
 - [ ] Wyjście jako rekomendacja (−100 do +100) czy wielkość pozycji (0–100% kapitału)?
 - [x] Interwał i okres danych: świece dzienne od 1 stycznia 2020 (plik `data/btcusdt_1d.csv`).
