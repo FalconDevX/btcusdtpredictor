@@ -1,0 +1,53 @@
+# Instrukcje dla Claude
+
+To repo zespołowego projektu zaliczeniowego (3 osoby) z przedmiotu „Inżynieria wiedzy i systemy ekspertowe”:
+rozmyty system wspomagania decyzji dla BTC/USDT, zbudowany jako hybryda ANFIS + Mamdani.
+
+## Zanim cokolwiek zrobisz
+
+1. Przeczytaj `docs/PLAN.md`. To ustalony plan projektu: temat, zmienne, oba bloki i kroki budowy.
+2. Przeczytaj `requirements/Wytyczne_projekt_FIS_2026-2027.pdf`. To wymagania prowadzącej i kryteria oceny.
+3. Sprawdź `git log` i aktualny stan plików, żeby nie robić czegoś, co już jest zrobione.
+
+## Zasady pracy
+
+- **Wytyczne są nadrzędne.** Każda zmiana ma dać się przypisać do punktu z sekcji 3 wytycznych. Jeśli plan
+  i wytyczne się rozjeżdżają, powiedz o tym, zamiast po cichu wybierać.
+- **Zespół musi wszystko rozumieć.** Każda osoba może dostać pytanie o dowolny element. Pisz prosty,
+  czytelny kod i tłumacz decyzje prostymi słowami. Żadnych sztuczek, których nie da się wyjaśnić na obronie.
+- **Nie rozstrzygaj otwartych decyzji sam.** Lista jest na końcu `docs/PLAN.md` (m.in. MATLAB czy Python).
+  Zapytaj osobę, z którą pracujesz, a po decyzji odhacz ją w planie.
+- **Nie zmieniaj ustaleń po cichu.** Zmiana zmiennych, zakresów, zbiorów, reguł albo architektury wymaga
+  aktualizacji `docs/PLAN.md` w tym samym commicie.
+- **Notuj strojenie.** Wytyczne (3.4) wymagają pokazania, co zmieniono i z jakim efektem. Każdą zmianę
+  zbiorów, reguł lub uczenia dopisz do `docs/STROJENIE.md` (utwórz przy pierwszym wpisie): co, dlaczego, efekt.
+- **Nie wymyślaj wyników.** Liczby, wykresy i wnioski muszą pochodzić z uruchomionego kodu. Parametry
+  w planie oznaczone jako przykładowe trzeba zweryfikować na danych.
+- **Dane muszą być odtwarzalne.** Skrypt pobierający świece z Binance i wynikowy CSV trzymamy w repo,
+  ze wskazaniem źródła i zakresu dat.
+- **Projekt musi się uruchamiać.** Po każdej zmianie sprawdź, że całość działa od zera według README,
+  i aktualizuj README, gdy zmienia się sposób uruchomienia.
+- **Język:** dokumentacja, komentarze i komunikaty commitów po polsku.
+- **Git:** pracuj na gałęziach i commituj małymi krokami. Nie nadpisuj historii na `main`.
+  Repo jest publiczne, więc nie commituj kluczy API ani danych osobowych.
+
+## Struktura repo
+
+- `requirements/` — wytyczne i szablon prezentacji od prowadzącej. Nie edytuj.
+- `docs/PLAN.md` — plan projektu i otwarte decyzje.
+- `README.md` — instrukcja uruchomienia (wymagana do oddania).
+
+Kod, dane i prezentacja dojdą po decyzji o narzędziu. Proponowany układ: `data/` (CSV i skrypt pobierający),
+`anfis/` (blok prognozy zmienności), `mamdani/` (blok decyzyjny), `analiza/` (scenariusze i wykresy),
+`prezentacja/` (PPTX).
+
+## Co jest do zrobienia
+
+Kolejność pracy wynika z `docs/PLAN.md`:
+
+1. Rozstrzygnąć otwarte decyzje.
+2. Pobrać dane i policzyć wskaźniki.
+3. Zbudować i wyuczyć blok ANFIS.
+4. Zbudować blok Mamdani i połączyć go z ANFIS.
+5. Przygotować scenariusze, wykresy i porównania.
+6. Przygotować prezentację na szablonie i demo.
