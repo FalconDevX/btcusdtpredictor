@@ -7,6 +7,7 @@ function T = policz_wskazniki(plikCsv)
 %     rsi         - RSI z 14 dni [punkty, 0-100]
 %     trend       - odleglosc ceny od sredniej z 50 dni [%]
 %     zmiennosc   - ATR z 14 dni podzielony przez cene [%]
+%     zakresDnia  - prawdziwy zakres jednego dnia podzielony przez cene [%]
 %     wolumenWzgl - wolumen podzielony przez srednia z 20 dni [krotnosc]
 %
 %   Pierwsze 50 dni jest pomijane, bo srednia z 50 dni nie ma tam jeszcze
@@ -57,12 +58,13 @@ function T = policz_wskazniki(plikCsv)
     zakres = max([najwyzsza - najnizsza, abs(najwyzsza - wczoraj), abs(najnizsza - wczoraj)], [], 2);
     atr = movmean(zakres, [OKNO_ATR - 1, 0], 'Endpoints', 'fill');
     zmiennosc = atr ./ cena * 100;
+    zakresDnia = zakres ./ cena * 100;   % to samo dla pojedynczego dnia, bez usredniania
 
     % --- Wolumen wzgledny --------------------------------------------------
     sredniWolumen = movmean(wolumen, [OKNO_WOLUMENU - 1, 0], 'Endpoints', 'fill');
     wolumenWzgl = wolumen ./ sredniWolumen;
 
-    T = table(datetime(S.data, 'InputFormat', 'yyyy-MM-dd'), cena, rsi, trend, zmiennosc, wolumenWzgl, ...
-        'VariableNames', {'data', 'zamkniecie', 'rsi', 'trend', 'zmiennosc', 'wolumenWzgl'});
+    T = table(datetime(S.data, 'InputFormat', 'yyyy-MM-dd'), cena, rsi, trend, zmiennosc, zakresDnia, wolumenWzgl, ...
+        'VariableNames', {'data', 'zamkniecie', 'rsi', 'trend', 'zmiennosc', 'zakresDnia', 'wolumenWzgl'});
     T = T(OKNO_TRENDU:end, :);
 end

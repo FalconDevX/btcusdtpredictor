@@ -54,14 +54,20 @@ Cały kod systemu rozmytego leży w jednym folderze `matlab/`, żeby dało się 
 | `policz_wskazniki.m` | Wczytuje `data/btcusdt_1d.csv` i liczy RSI, trend, zmienność i wolumen względny. |
 | `zbuduj_mamdani.m` | Tworzy system Mamdani: 3 wejścia, 1 wyjście, 27 reguł zapisanych jako tabela relacji. |
 | `demo_mamdani.m` | Buduje system, liczy scenariusze, rysuje funkcje przynależności, powierzchnie i symulację w czasie. |
+| `przygotuj_dane_anfis.m` | Buduje tabelę uczącą (3 wejścia, cel = jutrzejszy zakres dnia) i dzieli ją chronologicznie 70/15/15. |
+| `zbuduj_anfis.m` | Tworzy system początkowy (`genfis`, 8 reguł) i uczy go (`anfis`, uczenie hybrydowe z walidacją). |
+| `demo_anfis.m` | Uczy ANFIS, rysuje przebieg uczenia i prognozę, porównuje z prognozami naiwnymi i łączy z Mamdani. |
 
 Stan na dziś:
 
 - Blok Mamdani to **szkic**. Parametry funkcji przynależności i tabela reguł są propozycją wyjściową.
-- `policz_wskazniki.m` jest uruchomiony i sprawdzony na danych (2476 dni, bez pustych wartości).
-- `zbuduj_mamdani.m` i `demo_mamdani.m` **nie były jeszcze uruchomione**, bo na komputerze, na którym powstały,
-  nie było zainstalowanego Fuzzy Logic Toolbox. Pierwsze uruchomienie może wymagać poprawek.
-- Bloku ANFIS jeszcze nie ma. Do czasu jego powstania wejście „zmienność” dostaje dzisiejszą zmienność.
+- `policz_wskazniki.m` i `przygotuj_dane_anfis.m` są uruchomione i sprawdzone na danych.
+- `zbuduj_mamdani.m`, `demo_mamdani.m`, `zbuduj_anfis.m` i `demo_anfis.m` **nie były jeszcze uruchomione**,
+  bo na komputerze, na którym powstały, nie było zainstalowanego Fuzzy Logic Toolbox. Przeszły tylko
+  statyczne sprawdzenie składni (`checkcode`). Pierwsze uruchomienie może wymagać poprawek.
+- Punkt odniesienia dla ANFIS na danych testowych (błąd RMSE w punktach procentowych): prognoza
+  „jutro = dziś” 2,19; „jutro = średnia z 14 dni” 1,98; zwykła regresja liniowa 1,84. ANFIS ma sens,
+  jeśli zejdzie poniżej 1,98, a najlepiej w okolice 1,84 lub niżej.
 
 Zasady dla tego folderu:
 
@@ -74,8 +80,9 @@ Zasady dla tego folderu:
 - Każdą zmianę zbiorów lub reguł zapisz w `docs/STROJENIE.md` i uruchom ponownie `demo_mamdani`,
   żeby sprawdzić, czy scenariusze nadal dają oczekiwany wynik.
 - Pisz prosty kod: pętle i jawne wzory zamiast skrótów, których nie da się wytłumaczyć na obronie.
-- Blok ANFIS dodaj jako osobne pliki w tym samym folderze (`zbuduj_anfis.m`, `demo_anfis.m`) i podłącz jego
-  wyjście jako wejście „zmienność” systemu Mamdani.
+- Kolejność uruchamiania: najpierw `demo_mamdani`, potem `demo_anfis` (ten drugi sam buduje też Mamdani
+  i porównuje rekomendacje z prognozą ANFIS i bez niej).
+- Podział danych jest chronologiczny. Nie zmieniaj go na losowy: model uczyłby się wtedy na przyszłości.
 
 ## Co jest do zrobienia
 

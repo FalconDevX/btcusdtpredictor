@@ -49,12 +49,14 @@ Wymagany jest MATLAB z dodatkiem Fuzzy Logic Toolbox (projekt powstaje w wersji 
 
 1. Otwórz w MATLAB-ie folder `matlab/`.
 2. Wpisz w oknie poleceń `demo_mamdani`.
+3. Wpisz `demo_anfis`.
 
 Skrypt buduje system Mamdani, wypisuje tabelę scenariuszy, rysuje funkcje przynależności, powierzchnie
 wnioskowania i symulację na danych historycznych. Wykresy zapisuje w `matlab/wykresy/`, a sam system
 w pliku `matlab/rekomendacja_btc.fis`, który można otworzyć w aplikacji Fuzzy Logic Designer.
 
-Blok Mamdani jest na razie szkicem, a blok ANFIS jeszcze nie istnieje.
+Drugi skrypt uczy blok ANFIS (prognoza jutrzejszej zmienności), porównuje go z prognozami naiwnymi
+i pokazuje, jak jego prognoza zmienia rekomendacje systemu Mamdani. Oba bloki są na razie szkicem.
 
 ## Zastrzeżenie
 

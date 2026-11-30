@@ -22,13 +22,13 @@ to regresja, a wyuczony ANFIS ma liniowe konkluzje trudne do obrony „na logik�
 Dwa bloki: ANFIS szacuje, jak nerwowy będzie rynek jutro, a Mamdani na tej podstawie wydaje rekomendację.
 
 1. Ze świec dziennych liczymy wskaźniki: RSI, trend, zmienność i wolumen względny.
-2. ANFIS dostaje dzisiejszą zmienność, wczorajszą zmienność i wolumen względny. Zwraca przewidywaną zmienność na jutro w %.
+2. ANFIS dostaje dzisiejszy zakres dnia, średnią zakresu z 14 dni (ATR) i wolumen względny. Zwraca przewidywany zakres dnia na jutro w % ceny.
 3. Mamdani dostaje RSI, trend i przewidywaną zmienność z ANFIS. Zwraca rekomendację od −100 do +100.
 4. Inwestor odczytuje rekomendację i decyduje o pozycji.
 
 | Blok | Wejścia | Wyjście | Skąd wiedza |
 | --- | --- | --- | --- |
-| ANFIS | zmienność dziś, zmienność wczoraj, wolumen względny | przewidywana zmienność na jutro (%) | dane historyczne |
+| ANFIS | zakres dnia dziś, średnia zakresu z 14 dni, wolumen względny | przewidywany zakres dnia na jutro (% ceny) | dane historyczne |
 | Mamdani | RSI, trend, przewidywana zmienność | rekomendacja (−100 do +100) | reguły z analizy technicznej |
 
 ## Zmienne
@@ -88,13 +88,16 @@ Uczenie hybrydowe, dwa przebiegi w każdej epoce:
 Kroki budowy:
 
 1. Pobrać świece dzienne i policzyć zmienność oraz wolumen względny dla każdego dnia.
-2. Zbudować tabelę uczącą: zmienność dziś, zmienność wczoraj, wolumen względny, cel = zmienność następnego dnia.
+2. Zbudować tabelę uczącą: zakres dnia dziś, średnia zakresu z 14 dni, wolumen względny, cel = zakres następnego dnia.
+   Celem jest zakres pojedynczego dnia, a nie średnia z 14 dni, bo średnia zmienia się tak wolno, że prognoza
+   „jutro tak jak dziś” byłaby prawie bezbłędna i ANFIS nic by nie wnosił.
 3. Usunąć wiersze z brakami i sprawdzić wartości odstające.
 4. Podzielić dane chronologicznie, bez losowania: np. 70% uczenie, 15% walidacja, 15% test.
 5. Utworzyć początkowy system: 3 wejścia po 2 zbiory, podział siatkowy (8 reguł, 44 parametry przy funkcjach Gaussa).
 6. Uczyć przez kilkadziesiąt epok, śledząc błąd uczący i walidacyjny.
 7. Wybrać model z epoki o najmniejszym błędzie walidacyjnym.
-8. Policzyć RMSE na danych testowych i porównać z naiwną prognozą „jutro tak jak dziś”.
+8. Policzyć RMSE na danych testowych i porównać z prognozami naiwnymi: „jutro tak jak dziś” (RMSE 2,19)
+   i „jutro tak jak średnio przez 14 dni” (RMSE 1,98).
 9. Pokazać funkcje przynależności przed uczeniem i po nim oraz powierzchnię 3D.
 10. Podłączyć wyjście ANFIS jako trzecie wejście systemu Mamdani.
 
