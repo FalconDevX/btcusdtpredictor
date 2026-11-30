@@ -180,3 +180,46 @@ html {
 .os {
   pointer-events: none;
 }
+
+/* ---------- Wskaźniki ---------- */
+
+.srednia {
+  fill: none;
+  stroke: var(--color-tekst);
+  stroke-opacity: 0.6;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.wskaznik {
+  fill: none;
+  stroke: var(--color-tekst);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.prog {
+  stroke: rgb(255 255 255 / 0.25);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+}
+
+.strefa {
+  fill: var(--color-cichy);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  pointer-events: none;
+  /* Obrys w kolorze tła, żeby nazwa strefy była czytelna także wtedy, gdy przecina ją linia. */
+  paint-order: stroke;
+  stroke: var(--color-pow);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+.punkt-wskaznika {
+  fill: var(--color-zloto);
+  stroke: var(--color-pow);
+  stroke-width: 2;
+}

@@ -9,6 +9,14 @@ import {
   useState,
 } from "react";
 import type { Kontrola, Swieca } from "@/lib/swiece";
+import {
+  GRANICE,
+  policzWskazniki,
+  zbiorRsi,
+  zbiorTrendu,
+  zbiorZmiennosci,
+  type Wskazniki,
+} from "@/lib/wskazniki";
 
 // ---------- Pomocnicze: formatowanie ----------
 
@@ -79,7 +87,7 @@ function tickiDat(dane: Swieca[], maks: number) {
 
 // ---------- Łączenie świec dziennych w tygodniowe lub miesięczne ----------
 
-type SwiecaWykresu = Swieca & { etykieta?: string };
+type SwiecaWykresu = Swieca & { etykieta?: string; w?: Wskazniki };
 type Okres = "dzien" | "tydzien" | "miesiac";
 
 const MAKS_SWIEC = 200; // więcej świec na wykresie zlewa się w plamę
@@ -90,7 +98,7 @@ function dobierzOkres(liczbaDni: number): Okres {
   return "miesiac";
 }
 
-function polaczSwiece(dane: Swieca[], okres: Okres): SwiecaWykresu[] {
+function polaczSwiece(dane: SwiecaWykresu[], okres: Okres): SwiecaWykresu[] {
   if (okres === "dzien") return dane;
   // Tydzień liczymy od poniedziałku (1 stycznia 1970 był czwartkiem, stąd przesunięcie o 3 dni).
   const klucz = (s: Swieca) =>
@@ -100,17 +108,33 @@ function polaczSwiece(dane: Swieca[], okres: Okres): SwiecaWykresu[] {
   const wynik: SwiecaWykresu[] = [];
   let ostatniKlucz = "";
   let ostatniDzien = "";
+  let sumaWolumenu = 0; // do średniego wolumenu względnego w okresie
+  let dniZWolumenem = 0;
   for (const s of dane) {
     const k = klucz(s);
     if (k !== ostatniKlucz) {
       wynik.push({ ...s });
       ostatniKlucz = k;
+      sumaWolumenu = 0;
+      dniZWolumenem = 0;
     } else {
       const w = wynik[wynik.length - 1];
       w.h = Math.max(w.h, s.h); // maksimum okresu
       w.l = Math.min(w.l, s.l); // minimum okresu
       w.c = s.c; // zamknięcie ostatniego dnia
       w.v += s.v; // wolumen się sumuje
+    }
+    // Wskaźniki świecy tygodniowej lub miesięcznej: stan z ostatniego dnia okresu.
+    // Wyjątek to wolumen względny, który uśredniamy, bo pojedynczy dzień (np. niedziela) bywa nietypowy.
+    if (s.w) {
+      if (s.w.wol !== null) {
+        sumaWolumenu += s.w.wol;
+        dniZWolumenem += 1;
+      }
+      wynik[wynik.length - 1].w = {
+        ...s.w,
+        wol: dniZWolumenem ? sumaWolumenu / dniZWolumenem : null,
+      };
     }
     ostatniDzien = s.d;
     const w = wynik[wynik.length - 1];
@@ -153,6 +177,7 @@ function WykresCeny({
   onPrzybliz,
   onPrzesun,
   onCalyZakres,
+  pokazSrednia,
 }: {
   dane: SwiecaWykresu[];
   log: boolean;
@@ -162,6 +187,7 @@ function WykresCeny({
   onPrzybliz: (wspolczynnik: number, kotwica: number) => void;
   onPrzesun: (dni: number) => void;
   onCalyZakres: () => void;
+  pokazSrednia: boolean;
 }) {
   const [ref, W] = useSzerokosc<HTMLDivElement>();
   const svgRef = useRef<SVGSVGElement>(null);
@@ -257,6 +283,19 @@ function WykresCeny({
         )
         .join("");
   const szerKorpusu = Math.max(1, Math.min(krok - 2, 14));
+
+  // Średnia z 50 dni: rysujemy tylko tam, gdzie ma pełne okno danych.
+  let sciezkaSredniej = "";
+  let ciagla = false;
+  dane.forEach((s, i) => {
+    const v = pokazSrednia ? s.w?.sma : null;
+    if (v == null) {
+      ciagla = false;
+      return;
+    }
+    sciezkaSredniej += `${ciagla ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`;
+    ciagla = true;
+  });
   const w = wskazany !== null && wskazany < n ? dane[wskazany] : null;
 
   function ruch(e: React.PointerEvent<SVGRectElement>) {
@@ -366,6 +405,7 @@ function WykresCeny({
           ) : (
             <path className="linia" d={linia} />
           )}
+          {sciezkaSredniej && <path className="srednia" d={sciezkaSredniej} />}
         </g>
 
         {w && wskazany !== null && (
@@ -446,6 +486,31 @@ function WykresCeny({
             </dd>
             <dt>Volume</dt>
             <dd>{liczba(w.v)} BTC</dd>
+            {w.w?.rsi != null && (
+              <>
+                <dt>RSI</dt>
+                <dd>
+                  {liczba(w.w.rsi, 1)} {zbiorRsi(w.w.rsi)}
+                </dd>
+              </>
+            )}
+            {w.w?.trend != null && (
+              <>
+                <dt>Trend</dt>
+                <dd>
+                  {w.w.trend >= 0 ? "+" : "−"}
+                  {liczba(Math.abs(w.w.trend), 1)}% {zbiorTrendu(w.w.trend)}
+                </dd>
+              </>
+            )}
+            {w.w?.zm != null && (
+              <>
+                <dt>Volatility</dt>
+                <dd>
+                  {liczba(w.w.zm, 1)}% {zbiorZmiennosci(w.w.zm)}
+                </dd>
+              </>
+            )}
           </dl>
         </div>
       )}
@@ -529,6 +594,115 @@ function WykresWolumenu({
         <rect
           x={MARGINES.l}
           y={MARGINES.g}
+          width={poleW}
+          height={poleH}
+          fill="transparent"
+          onPointerMove={ruch}
+          onPointerLeave={() => onWskaz(null)}
+        />
+      </svg>
+    </div>
+  );
+}
+
+// ---------- Panel jednego wskaźnika ----------
+
+function WykresWskaznika({
+  dane,
+  wartosc,
+  min,
+  max,
+  progi,
+  strefy,
+  wskazany,
+  onWskaz,
+  opisDostepnosci,
+}: {
+  dane: SwiecaWykresu[];
+  wartosc: (w: Wskazniki) => number | null;
+  min: number;
+  max: number;
+  progi: readonly number[]; // granice między strefami, rosnąco
+  strefy: readonly string[]; // nazwy stref od najniższej; o jedną więcej niż progów
+  wskazany: number | null;
+  onWskaz: (i: number | null) => void;
+  opisDostepnosci: string;
+}) {
+  const [ref, W] = useSzerokosc<HTMLDivElement>();
+  const H = 104;
+  const gora = 8;
+  const dol = 8;
+  const n = dane.length;
+  const poleW = Math.max(10, W - MARGINES.l - MARGINES.p);
+  const poleH = H - gora - dol;
+  const krok = poleW / n;
+  const x = (i: number) => MARGINES.l + (i + 0.5) * krok;
+  // Wartości spoza zakresu osi rysujemy na jej krawędzi, tak jak przycina je system rozmyty.
+  const y = (v: number) => gora + (1 - (Math.min(max, Math.max(min, v)) - min) / (max - min)) * poleH;
+
+  let sciezka = "";
+  let ciagla = false;
+  dane.forEach((s, i) => {
+    const v = s.w ? wartosc(s.w) : null;
+    if (v === null) {
+      ciagla = false;
+      return;
+    }
+    sciezka += `${ciagla ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`;
+    ciagla = true;
+  });
+
+  const granice = [min, ...progi, max];
+  const wsk = wskazany !== null && wskazany < n ? dane[wskazany].w : undefined;
+  const wskazanaWartosc = wsk ? wartosc(wsk) : null;
+
+  function ruch(e: React.PointerEvent<SVGRectElement>) {
+    const pole = e.currentTarget.getBoundingClientRect();
+    const i = Math.floor(((e.clientX - pole.left) / pole.width) * n);
+    onWskaz(Math.min(n - 1, Math.max(0, i)));
+  }
+
+  return (
+    <div className="wykres" ref={ref}>
+      <svg width={W} height={H} role="img" aria-label={opisDostepnosci}>
+        {[min, max].map((t) => (
+          <text key={t} className="os" x={X_ETYKIET} y={y(t)} textAnchor="end" dominantBaseline="middle">
+            {liczba(t)}
+          </text>
+        ))}
+        {progi.map((t) => (
+          <g key={t}>
+            <line className="prog" x1={MARGINES.l} x2={W - MARGINES.p} y1={y(t)} y2={y(t)} />
+            <text className="os" x={X_ETYKIET} y={y(t)} textAnchor="end" dominantBaseline="middle">
+              {liczba(t, Number.isInteger(t) ? 0 : 1)}
+            </text>
+          </g>
+        ))}
+        {strefy.map((nazwa, k) => (
+          <text
+            key={nazwa}
+            className="strefa"
+            x={W - MARGINES.p - 6}
+            y={(y(granice[k]) + y(granice[k + 1])) / 2}
+            textAnchor="end"
+            dominantBaseline="middle"
+          >
+            {nazwa}
+          </text>
+        ))}
+        <line className="podstawa" x1={MARGINES.l} x2={W - MARGINES.p} y1={H - dol} y2={H - dol} />
+        <path className="wskaznik" d={sciezka} />
+        {wskazany !== null && wskazany < n && (
+          <g>
+            <line className="celownik" x1={x(wskazany)} x2={x(wskazany)} y1={gora} y2={H - dol} />
+            {wskazanaWartosc !== null && (
+              <circle className="punkt-wskaznika" cx={x(wskazany)} cy={y(wskazanaWartosc)} r={3.5} />
+            )}
+          </g>
+        )}
+        <rect
+          x={MARGINES.l}
+          y={gora}
           width={poleW}
           height={poleH}
           fill="transparent"
@@ -680,9 +854,16 @@ export default function Podglad({
   const [log, ustawLog] = useState(false);
   const [wskazany, ustawWskazany] = useState<number | null>(null);
   const [tabelaOtwarta, ustawTabele] = useState(false);
+  const [wskaznikiWidoczne, ustawWskazniki] = useState(true);
+
+  // Wskaźniki liczymy raz, na całej historii, i doklejamy do świec.
+  const zeWskaznikami = useMemo<SwiecaWykresu[]>(() => {
+    const wskazniki = policzWskazniki(swiece);
+    return swiece.map((s, i) => ({ ...s, w: wskazniki[i] }));
+  }, [swiece]);
 
   const [od, doo] = zakres;
-  const dane = useMemo(() => swiece.slice(od, doo + 1), [swiece, od, doo]);
+  const dane = useMemo(() => zeWskaznikami.slice(od, doo + 1), [zeWskaznikami, od, doo]);
   const n = dane.length;
 
   function wybierz(a: number, b: number) {
@@ -916,9 +1097,23 @@ export default function Podglad({
             up (close ≥ open)
             <span className="ml-3 inline-block size-2.5 rounded-[2px] bg-fiolet" />{" "}
             down
+            {wskaznikiWidoczne && (
+              <>
+                <span className="ml-3 inline-block h-0.5 w-4 bg-tekst/60" /> 50-day average
+              </>
+            )}
+            <button
+              type="button"
+              className={`ml-3 ${pigulka}`}
+              aria-pressed={wskaznikiWidoczne}
+              onClick={() => ustawWskazniki(!wskaznikiWidoczne)}
+            >
+              Indicators
+            </button>
           </p>
         </div>
         <WykresCeny
+          pokazSrednia={wskaznikiWidoczne}
           dane={swieceWykresu}
           log={log}
           wskazany={wskazany}
@@ -936,6 +1131,62 @@ export default function Podglad({
           wskazany={wskazany}
           onWskaz={ustawWskazany}
         />
+        {wskaznikiWidoczne && (
+          <>
+            <h3 className={`mb-1 mt-5 ${etykieta}`}>RSI, 14 days</h3>
+            <WykresWskaznika
+              dane={swieceWykresu}
+              wartosc={(w) => w.rsi}
+              min={0}
+              max={100}
+              progi={GRANICE.rsi}
+              strefy={["oversold", "neutral", "overbought"]}
+              wskazany={wskazany}
+              onWskaz={ustawWskazany}
+              opisDostepnosci="RSI over the selected range with fuzzy set boundaries"
+            />
+            <h3 className={`mb-1 mt-5 ${etykieta}`}>Trend, price vs 50-day average (%)</h3>
+            <WykresWskaznika
+              dane={swieceWykresu}
+              wartosc={(w) => w.trend}
+              min={-30}
+              max={30}
+              progi={GRANICE.trend}
+              strefy={["downtrend", "sideways", "uptrend"]}
+              wskazany={wskazany}
+              onWskaz={ustawWskazany}
+              opisDostepnosci="Trend over the selected range with fuzzy set boundaries"
+            />
+            <h3 className={`mb-1 mt-5 ${etykieta}`}>Volatility, 14-day average range (% of price)</h3>
+            <WykresWskaznika
+              dane={swieceWykresu}
+              wartosc={(w) => w.zm}
+              min={0}
+              max={15}
+              progi={GRANICE.zm}
+              strefy={["low", "medium", "high"]}
+              wskazany={wskazany}
+              onWskaz={ustawWskazany}
+              opisDostepnosci="Volatility over the selected range with fuzzy set boundaries"
+            />
+            <h3 className={`mb-1 mt-5 ${etykieta}`}>Relative volume (× 20-day average)</h3>
+            <WykresWskaznika
+              dane={swieceWykresu}
+              wartosc={(w) => w.wol}
+              min={0}
+              max={3}
+              progi={[1]}
+              strefy={["below average", "above average"]}
+              wskazany={wskazany}
+              onWskaz={ustawWskazany}
+              opisDostepnosci="Relative volume over the selected range"
+            />
+            <p className="mt-3 text-[12px] text-cichy">
+              Dashed lines mark where the dominant fuzzy set of the Mamdani system changes. Values outside an
+              axis range are drawn at its edge, the same way the system clips them.
+            </p>
+          </>
+        )}
       </section>
 
       <section className={karta}>
