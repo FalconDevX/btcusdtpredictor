@@ -150,6 +150,61 @@ def wejscia_wyjscia():
     plt.close(fig)
 
 
+def wskazniki():
+    """Pięć wskaźników: jak je liczymy i co znaczą."""
+    import textwrap
+
+    karty = [
+        ("RSI z 14 dni", "100 − 100/(1 + W/S)",
+         "W i S to średni dzienny wzrost i średni dzienny spadek ceny z 14 dni.",
+         "Siła ostatnich wzrostów względem spadków. Poniżej 30 rynek jest wyprzedany, powyżej 70 wykupiony.",
+         "Mamdani", ZLOTO),
+        ("Trend", "(cena/średnia − 1) · 100%",
+         "Średnia to cena zamknięcia uśredniona z 50 dni.",
+         "O ile procent cena jest nad swoją średnią albo pod nią. Plus to trend wzrostowy, minus spadkowy.",
+         "Mamdani", ZLOTO),
+        ("Zakres dnia", "(maks − min)/cena · 100%",
+         "Liczymy też lukę względem wczorajszego zamknięcia.",
+         "Jak szeroko cena wahała się w ciągu jednego dnia. To miara nerwowości rynku.",
+         "ANFIS", FIOLET),
+        ("Średnia zmienność", "średni zakres z 14 dni",
+         "W analizie technicznej nazywa się ATR.",
+         "Typowe dzienne wahanie z ostatnich dwóch tygodni. Wysoka wartość oznacza większe ryzyko.",
+         "ANFIS", FIOLET),
+        ("Wolumen względny", "wolumen/średni wolumen",
+         "Średni wolumen liczymy z 20 dni.",
+         "Czy handluje się więcej niż zwykle. Powyżej 1 ruch ceny jest mocniej potwierdzony.",
+         "ANFIS", FIOLET),
+    ]
+    szer, odstep, wys = 3.05, 0.22, 5.6
+    fig, ax = plt.subplots(figsize=(5 * szer + 4 * odstep + 0.2, wys + 0.2))
+    ax.set_xlim(0, 5 * szer + 4 * odstep + 0.2)
+    ax.set_ylim(0, wys + 0.2)
+    ax.axis("off")
+
+    for nr, (nazwa, wzor, objasnienie, znaczenie, cel, kolor) in enumerate(karty):
+        x = 0.1 + nr * (szer + odstep)
+        ax.add_patch(
+            FancyBboxPatch((x, 0.1), szer, wys, boxstyle="round,pad=0,rounding_size=0.1",
+                           linewidth=0.9, edgecolor=JASNY, facecolor="#1E1E22")
+        )
+        lewo = x + 0.22
+        ax.text(lewo, wys - 0.35, nazwa, ha="left", va="center", fontsize=13.5, fontweight="bold")
+        ax.text(lewo, wys - 0.85, "JAK LICZYMY", ha="left", va="center", fontsize=8.5, color=SZARY)
+        ax.text(lewo, wys - 1.2, wzor, ha="left", va="center", fontsize=10, color=ZLOTO, family="DejaVu Sans Mono")
+        ax.text(lewo, wys - 1.5, "\n".join(textwrap.wrap(objasnienie, 25)), ha="left", va="top",
+                fontsize=10.5, color=SZARY, linespacing=1.35)
+        ax.plot([lewo, x + szer - 0.22], [wys - 2.7, wys - 2.7], color=JASNY, linewidth=0.8)
+        ax.text(lewo, wys - 3.0, "CO ZNACZY", ha="left", va="center", fontsize=8.5, color=SZARY)
+        ax.text(lewo, wys - 3.25, "\n".join(textwrap.wrap(znaczenie, 22)), ha="left", va="top",
+                fontsize=11.5, linespacing=1.35)
+        ax.text(lewo, 0.42, "trafia do", ha="left", va="center", fontsize=9.5, color=SZARY)
+        ax.text(lewo + 0.85, 0.42, cel, ha="left", va="center", fontsize=10.5, color=kolor, fontweight="bold")
+
+    fig.savefig(FOLDER / "wskazniki.png", dpi=200, bbox_inches="tight")
+    plt.close(fig)
+
+
 def baza_regul():
     # Te same tabele co w matlab/zbuduj_mamdani.m: S = sprzedaj, T = trzymaj, K = kup.
     tabele = {
@@ -217,6 +272,7 @@ def bledy_prognozy():
 if __name__ == "__main__":
     architektura()
     wejscia_wyjscia()
+    wskazniki()
     baza_regul()
     bledy_prognozy()
     print("Zapisano grafiki w", FOLDER)
