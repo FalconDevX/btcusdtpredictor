@@ -36,10 +36,13 @@ rozmyty system wspomagania decyzji dla BTC/USDT, zbudowany jako hybryda ANFIS + 
 - `requirements/` — wytyczne i szablon prezentacji od prowadzącej. Nie edytuj.
 - `docs/PLAN.md` — plan projektu i otwarte decyzje.
 - `README.md` — instrukcja uruchomienia (wymagana do oddania).
+- `data/` — plik `btcusdt_1d.csv` (świece dzienne od 2020-01-01) i skrypt `pobierz_swiece.mjs`, który go odtwarza.
+- `web/` — aplikacja Next.js z podglądem danych (Tailwind, wykresy rysowane ręcznie w SVG). To narzędzie
+  pomocnicze, nie część systemu rozmytego. Zanim zmienisz tam kod, przeczytaj `web/AGENTS.md`:
+  ta wersja Next.js różni się od starszych.
 
-Kod, dane i prezentacja dojdą po decyzji o narzędziu. Proponowany układ: `data/` (CSV i skrypt pobierający),
-`anfis/` (blok prognozy zmienności), `mamdani/` (blok decyzyjny), `analiza/` (scenariusze i wykresy),
-`prezentacja/` (PPTX).
+Kod systemu rozmytego i prezentacja dojdą po decyzji o narzędziu. Proponowany układ: `anfis/` (blok prognozy
+zmienności), `mamdani/` (blok decyzyjny), `analiza/` (scenariusze i wykresy), `prezentacja/` (PPTX).
 
 ## Co jest do zrobienia
 

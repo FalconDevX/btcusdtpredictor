@@ -118,7 +118,8 @@ Kroki budowy:
 - [ ] MATLAB (Fuzzy Logic Toolbox) czy Python (scikit-fuzzy plus biblioteka lub własna implementacja ANFIS)?
 - [ ] Potwierdzić u prowadzącej, że układ z dwoma blokami (ANFIS + Mamdani) jest w porządku.
 - [ ] Wyjście jako rekomendacja (−100 do +100) czy wielkość pozycji (0–100% kapitału)?
-- [ ] Okres danych historycznych i podział na część uczącą, walidacyjną i testową.
+- [x] Interwał i okres danych: świece dzienne od 1 stycznia 2020 (plik `data/btcusdt_1d.csv`).
+- [ ] Podział na część uczącą, walidacyjną i testową (propozycja: 70/15/15, chronologicznie).
 - [ ] Podział pracy między trzy osoby.
 
 ## Co trzeba oddać (punkt 5 wytycznych)

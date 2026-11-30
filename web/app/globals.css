@@ -1,0 +1,182 @@
+@import "tailwindcss";
+
+/* Czcionki ładuje next/font w layout.tsx i wystawia je jako zmienne CSS. */
+@theme inline {
+  --font-sans: var(--font-geist), system-ui, sans-serif;
+  --font-display: var(--font-instrument), Georgia, serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, Consolas, monospace;
+}
+
+/* Paleta: czerń, stare złoto (wzrost) i fiolet (spadek).
+   Para złoto–fiolet jest sprawdzona pod kątem czytelności dla osób z zaburzeniami widzenia barw. */
+@theme {
+  --color-tlo: #070707;
+  --color-pow: #0d0d0e;
+  --color-kreska: rgb(255 255 255 / 0.08);
+  --color-tekst: #ecebe6;
+  --color-cichy: #85847e;
+  --color-zloto: #b8923f;
+  --color-fiolet: #8b78ee;
+  --color-dobrze: #8fc7a4;
+  --color-zle: #e58a6f;
+}
+
+html {
+  color-scheme: dark;
+}
+
+::selection {
+  background: rgb(184 146 63 / 0.35);
+}
+
+/* ---------- Wykresy SVG ---------- */
+
+.wykres {
+  position: relative;
+  width: 100%;
+}
+
+.wykres svg {
+  display: block;
+  touch-action: pan-y;
+}
+
+.przeglad svg {
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+
+.os {
+  fill: var(--color-cichy);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.siatka {
+  stroke: rgb(255 255 255 / 0.06);
+  stroke-width: 1;
+}
+
+.podstawa {
+  stroke: rgb(255 255 255 / 0.18);
+  stroke-width: 1;
+}
+
+.wzrost line {
+  stroke: var(--color-zloto);
+}
+
+.wzrost rect {
+  fill: var(--color-zloto);
+}
+
+.spadek line {
+  stroke: var(--color-fiolet);
+}
+
+.spadek rect {
+  fill: var(--color-fiolet);
+}
+
+.linia {
+  fill: none;
+  stroke: var(--color-zloto);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.linia-cienka {
+  stroke-width: 1.5;
+}
+
+.slupek {
+  fill: rgb(255 255 255 / 0.22);
+}
+
+.slupek-wskazany {
+  fill: var(--color-tekst);
+}
+
+.celownik {
+  stroke: rgb(255 255 255 / 0.4);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.punkt {
+  fill: var(--color-zloto);
+  stroke: var(--color-pow);
+  stroke-width: 2;
+}
+
+.okno {
+  fill: rgb(184 146 63 / 0.14);
+}
+
+.krawedz {
+  stroke: var(--color-zloto);
+  stroke-width: 1.5;
+}
+
+/* ---------- Dymek nad wykresem ---------- */
+
+.dymek {
+  position: absolute;
+  top: 8px;
+  pointer-events: none;
+  min-width: 210px;
+  padding: 12px 14px;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 14px;
+  background: rgb(16 16 17 / 0.92);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.6);
+  font-size: 13px;
+}
+
+.dymek strong {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 400;
+}
+
+.dymek dl {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 3px 18px;
+  margin: 8px 0 0;
+}
+
+.dymek dt {
+  color: var(--color-cichy);
+}
+
+.dymek dd {
+  margin: 0;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Panel osi ceny ---------- */
+
+.panel-osi {
+  fill: rgb(255 255 255 / 0.03);
+  stroke: rgb(255 255 255 / 0.06);
+  cursor: ns-resize;
+  touch-action: none;
+  transition: fill 120ms;
+}
+
+.panel-osi:hover {
+  fill: rgb(184 146 63 / 0.1);
+  stroke: rgb(184 146 63 / 0.35);
+}
+
+.os {
+  pointer-events: none;
+}

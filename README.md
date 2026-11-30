@@ -14,10 +14,35 @@ System składa się z dwóch bloków:
 - [Wytyczne prowadzącej](requirements/Wytyczne_projekt_FIS_2026-2027.pdf) — wymagania i kryteria oceny.
 - [Instrukcje dla Claude](CLAUDE.md) — zasady pracy dla asystentów AI używanych przez zespół.
 
-## Uruchomienie
+## Dane
 
-Kod jeszcze nie istnieje. Ta sekcja zostanie uzupełniona o wymagane środowisko, biblioteki i kolejność
-uruchomienia, gdy zespół wybierze narzędzie (MATLAB lub Python).
+- `data/btcusdt_1d.csv` — dzienne świece BTC/USDT od 1 stycznia 2020, pobrane z publicznego API Binance
+  (`https://api.binance.com/api/v3/klines`, bez klucza API). Daty to początek świecy w czasie UTC.
+- `data/pobierz_swiece.mjs` — skrypt, który pobiera dane od nowa i nadpisuje plik CSV.
+
+Odświeżenie danych (wymaga Node 18 lub nowszego):
+
+```
+node data/pobierz_swiece.mjs
+```
+
+## Podgląd danych
+
+W folderze `web/` jest aplikacja Next.js, która pokazuje pobrane dane: wykres ceny i wolumenu, wybór okresu,
+proponowany podział na część uczącą, walidacyjną i testową oraz kontrolę braków w pliku.
+
+```
+cd web
+npm install
+npm run dev
+```
+
+Potem otwórz http://localhost:3000.
+
+## Uruchomienie systemu rozmytego
+
+Kod bloków ANFIS i Mamdani jeszcze nie istnieje. Ta sekcja zostanie uzupełniona o wymagane środowisko,
+biblioteki i kolejność uruchomienia, gdy zespół wybierze narzędzie (MATLAB lub Python).
 
 ## Zastrzeżenie
 
