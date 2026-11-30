@@ -17,7 +17,8 @@ function D = przygotuj_dane_anfis()
 %   Zwraca strukture D z polami:
 %     uczace, walidacyjne, testowe - macierze [wejscie1 wejscie2 wejscie3 cel]
 %     datyUczace, datyWalidacyjne, datyTestowe - dzien, ktorego dotyczy PROGNOZA
-%     nazwyWejsc - nazwy trzech wejsc
+%     nazwyWejsc - nazwy techniczne trzech wejsc
+%     opisyWejsc - opisy tych wejsc do pokazania na wykresach
 
     T = policz_wskazniki();
 
@@ -48,5 +49,8 @@ function D = przygotuj_dane_anfis()
     D.datyUczace = daty(zakresU);
     D.datyWalidacyjne = daty(zakresW);
     D.datyTestowe = daty(zakresT);
+    % Nazwy techniczne musza byc poprawnymi identyfikatorami MATLAB-a (bez spacji),
+    % bo inaczej systemu nie da sie zapisac do pliku .fis. Opisy trafiaja na wykresy.
     D.nazwyWejsc = {'zakres_dzis', 'srednia_14dni', 'wolumen_wzgl'};
+    D.opisyWejsc = {'zakres dziś [% ceny]', 'średnia z 14 dni [% ceny]', 'wolumen względny [krotność]'};
 end

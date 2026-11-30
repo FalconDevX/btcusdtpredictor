@@ -30,14 +30,9 @@ function [fis, przebieg] = zbuduj_anfis(D, liczbaEpok)
     poczatkowy = genfis(D.uczace(:, 1:3), D.uczace(:, 4), opcjeStartu);
 
     % Czytelne nazwy zamiast domyslnych in1, in2, in1mf1...
-    nazwyZbiorow = {'niski', 'wysoki'};
-    for i = 1:3
-        poczatkowy.Inputs(i).Name = D.nazwyWejsc{i};
-        for j = 1:2
-            poczatkowy.Inputs(i).MembershipFunctions(j).Name = nazwyZbiorow{j};
-        end
-    end
-    poczatkowy.Outputs(1).Name = 'zakres_jutro';
+    % Nadajemy je PRZED uczeniem. Zmiana nazw w juz wyuczonym systemie psuje jego reguly
+    % (blad na danych testowych rosnie wtedy z 1,86 do 5,25), wiec po uczeniu nazw nie ruszamy.
+    poczatkowy = nazwij(poczatkowy, D.nazwyWejsc);
 
     % --- Krok 2: uczenie hybrydowe -----------------------------------------
     % W kazdej epoce:
@@ -58,7 +53,20 @@ function [fis, przebieg] = zbuduj_anfis(D, liczbaEpok)
 
     % Czwarte wyjscie funkcji anfis to system z tej epoki, w ktorej blad walidacyjny
     % byl najmniejszy. Bierzemy wlasnie jego, a nie system z ostatniej epoki.
+
     przebieg.poczatkowy = poczatkowy;
     przebieg.bladUczacy = bladUczacy;
     przebieg.bladWalidacyjny = bladWalidacyjny;
+end
+
+function fis = nazwij(fis, nazwyWejsc)
+% Nadaje wejsciom, zbiorom i wyjsciu nazwy techniczne (poprawne identyfikatory MATLAB-a).
+    nazwyZbiorow = {'niski', 'wysoki'};
+    for i = 1:3
+        fis.Inputs(i).Name = nazwyWejsc{i};
+        for j = 1:2
+            fis.Inputs(i).MembershipFunctions(j).Name = nazwyZbiorow{j};
+        end
+    end
+    fis.Outputs(1).Name = 'zakres_jutro';
 end

@@ -34,10 +34,10 @@ function fis = zbuduj_mamdani()
 
     % --- Wejscie 3: zmiennosc ---------------------------------------------
     % ATR z 14 dni jako procent ceny.
-    fis = addInput(fis, [0 15], 'Name', 'zmiennosc');
-    fis = addMF(fis, 'zmiennosc', 'trapmf', [0 0 2 4], 'Name', 'niska');
-    fis = addMF(fis, 'zmiennosc', 'trimf', [2 5 8], 'Name', 'srednia');
-    fis = addMF(fis, 'zmiennosc', 'trapmf', [6 10 15 15], 'Name', 'wysoka');
+    fis = addInput(fis, [0 15], 'Name', 'zmienność');
+    fis = addMF(fis, 'zmienność', 'trapmf', [0 0 2 4], 'Name', 'niska');
+    fis = addMF(fis, 'zmienność', 'trimf', [2 5 8], 'Name', 'średnia');
+    fis = addMF(fis, 'zmienność', 'trapmf', [6 10 15 15], 'Name', 'wysoka');
 
     % --- Wyjscie: rekomendacja --------------------------------------------
     fis = addOutput(fis, [-100 100], 'Name', 'rekomendacja');

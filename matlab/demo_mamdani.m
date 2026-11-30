@@ -42,10 +42,13 @@ theme(gcf, 'light');   % jasne tlo, zeby wykres pasowal do slajdow
 zmienne = [fis.Inputs, fis.Outputs];
 typy = ["input", "input", "input", "output"];
 numery = [1 2 3 1];
+jednostki = ["punkty", "%", "%", "punkty"];
 for k = 1:4
     subplot(2, 2, k);
     plotmf(fis, typy(k), numery(k));
     title(zmienne(k).Name);
+    xlabel(sprintf('%s [%s]', zmienne(k).Name, jednostki(k)));
+    ylabel('stopień przynależności');
 end
 exportgraphics(gcf, fullfile(folderWykresow, 'funkcje_przynaleznosci.png'), 'Resolution', 200);
 
@@ -79,7 +82,8 @@ figure('Name', 'Symulacja w czasie', 'Position', [100 100 1200 700]);
 theme(gcf, 'light');   % jasne tlo, zeby wykres pasowal do slajdow
 subplot(2, 1, 1);
 plot(ostatnie.data, ostatnie.zamkniecie, 'LineWidth', 1.2);
-ylabel('cena zamkniecia [USDT]');
+ylabel('cena zamknięcia [USDT]');
+xtickformat('MM.yyyy');
 title('BTC/USDT, ostatni rok');
 grid on;
 
@@ -88,6 +92,7 @@ area(ostatnie.data, ostatnie.rekomendacja);
 ylim([-100 100]);
 yline(0, '--');
 ylabel('rekomendacja [-100 sprzedaj ... +100 kup]');
+xtickformat('MM.yyyy');
 title('Rekomendacja systemu Mamdani');
 grid on;
 exportgraphics(gcf, fullfile(folderWykresow, 'symulacja_w_czasie.png'), 'Resolution', 200);
