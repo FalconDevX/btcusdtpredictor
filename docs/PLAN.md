@@ -116,6 +116,16 @@ Kroki budowy:
 - **Przeuczenie:** mało wejść i zbiorów w ANFIS, podział chronologiczny, wybór modelu po błędzie walidacyjnym.
 - System jest wsparciem decyzji, a nie gwarancją zysku. To trafia do wniosków jako ograniczenie.
 
+## Wyniki pierwszego uruchomienia (30 listopada 2026)
+
+- Mamdani: 6 z 6 scenariuszy zgodnych z oczekiwaniem; na historii „kup” 16% dni, „trzymaj” 69%, „sprzedaj” 15%.
+- ANFIS: RMSE na teście 1,86 (prognozy naiwne 2,19 i 1,98; regresja liniowa 1,84).
+- Najlepsza epoka uczenia to pierwsza: dalsze uczenie nie poprawia modelu.
+- Prognoza ANFIS zmienia rekomendację średnio o 1,3 punktu, czyli prawie wcale.
+
+Wnioski do strojenia: sprawdzić inne ustawienia uczenia ANFIS i zawęzić zbiory zmiennej „zmienność”
+w systemie Mamdani, żeby prognoza miała realny wpływ na decyzję. Każdą próbę zapisać w `docs/STROJENIE.md`.
+
 ## Otwarte decyzje zespołu
 
 - [x] Narzędzie: MATLAB z Fuzzy Logic Toolbox (kod w `matlab/`).

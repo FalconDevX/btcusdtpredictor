@@ -38,6 +38,7 @@ disp(tabelaScenariuszy);
 
 %% 3. Funkcje przynaleznosci
 figure('Name', 'Funkcje przynaleznosci', 'Position', [100 100 1100 700]);
+theme(gcf, 'light');   % jasne tlo, zeby wykres pasowal do slajdow
 zmienne = [fis.Inputs, fis.Outputs];
 typy = ["input", "input", "input", "output"];
 numery = [1 2 3 1];
@@ -53,6 +54,7 @@ exportgraphics(gcf, fullfile(folderWykresow, 'funkcje_przynaleznosci.png'), 'Res
 pary = [1 2; 1 3; 2 3];
 stale = [50 0 3];  % RSI neutralny, trend boczny, zmiennosc srednia
 figure('Name', 'Powierzchnie wnioskowania', 'Position', [100 100 1500 450]);
+theme(gcf, 'light');   % jasne tlo, zeby wykres pasowal do slajdow
 for k = 1:3
     subplot(1, 3, k);
     opcje = gensurfOptions('InputIndex', pary(k, :), 'ReferenceInputs', stale);
@@ -74,6 +76,7 @@ T.rekomendacja = evalfis(fis, wejsciaHist);
 ostatnie = T(end - 364:end, :);  % ostatni rok
 
 figure('Name', 'Symulacja w czasie', 'Position', [100 100 1200 700]);
+theme(gcf, 'light');   % jasne tlo, zeby wykres pasowal do slajdow
 subplot(2, 1, 1);
 plot(ostatnie.data, ostatnie.zamkniecie, 'LineWidth', 1.2);
 ylabel('cena zamkniecia [USDT]');

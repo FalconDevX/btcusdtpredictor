@@ -58,16 +58,21 @@ Cały kod systemu rozmytego leży w jednym folderze `matlab/`, żeby dało się 
 | `zbuduj_anfis.m` | Tworzy system początkowy (`genfis`, 8 reguł) i uczy go (`anfis`, uczenie hybrydowe z walidacją). |
 | `demo_anfis.m` | Uczy ANFIS, rysuje przebieg uczenia i prognozę, porównuje z prognozami naiwnymi i łączy z Mamdani. |
 
-Stan na dziś:
+Stan na 30 listopada 2026 (wszystkie skrypty uruchomione w MATLAB-ie R2026b z Fuzzy Logic Toolbox):
 
-- Blok Mamdani to **szkic**. Parametry funkcji przynależności i tabela reguł są propozycją wyjściową.
-- `policz_wskazniki.m` i `przygotuj_dane_anfis.m` są uruchomione i sprawdzone na danych.
-- `zbuduj_mamdani.m`, `demo_mamdani.m`, `zbuduj_anfis.m` i `demo_anfis.m` **nie były jeszcze uruchomione**,
-  bo na komputerze, na którym powstały, nie było zainstalowanego Fuzzy Logic Toolbox. Przeszły tylko
-  statyczne sprawdzenie składni (`checkcode`). Pierwsze uruchomienie może wymagać poprawek.
-- Punkt odniesienia dla ANFIS na danych testowych (błąd RMSE w punktach procentowych): prognoza
-  „jutro = dziś” 2,19; „jutro = średnia z 14 dni” 1,98; zwykła regresja liniowa 1,84. ANFIS ma sens,
-  jeśli zejdzie poniżej 1,98, a najlepiej w okolice 1,84 lub niżej.
+- Oba bloki to nadal **szkic**: działają, ale nie były strojone.
+- **Mamdani:** wszystkie 6 scenariuszy z `demo_mamdani` daje oczekiwany odczyt. Na danych historycznych
+  system wskazuje „kup” w 16% dni, „trzymaj” w 69% i „sprzedaj” w 15%.
+- **ANFIS:** błąd RMSE na danych testowych 1,86 punktu procentowego. To lepiej niż prognozy naiwne
+  („jutro = dziś” 2,19; „jutro = średnia z 14 dni” 1,98), ale minimalnie gorzej niż zwykła regresja
+  liniowa (1,84).
+- **Uczenie prawie nic nie zmienia:** najlepsza jest epoka 1, błąd uczący stoi w miejscu, a walidacyjny
+  powoli rośnie. Model jest w praktyce dopasowaniem z pierwszego kroku (najmniejsze kwadraty).
+  To jest główny temat do strojenia: liczba zbiorów, krok uczenia, inne wejścia.
+- **Hybryda prawie nie zmienia rekomendacji:** średnia różnica między wersją z ANFIS i bez niego to
+  1,3 punktu, a różnica powyżej 20 punktów wystąpiła w 5 z 372 dni testowych. Zbiory zmiennej
+  „zmiennosc” są szerokie, więc prognoza zwykle wpada w ten sam zbiór co dzisiejsza średnia.
+- Wykresy z ostatniego uruchomienia są w `matlab/wykresy/`, a systemy w plikach `.fis` w folderze `matlab/`.
 
 Zasady dla tego folderu:
 

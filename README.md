@@ -56,7 +56,8 @@ wnioskowania i symulację na danych historycznych. Wykresy zapisuje w `matlab/wy
 w pliku `matlab/rekomendacja_btc.fis`, który można otworzyć w aplikacji Fuzzy Logic Designer.
 
 Drugi skrypt uczy blok ANFIS (prognoza jutrzejszej zmienności), porównuje go z prognozami naiwnymi
-i pokazuje, jak jego prognoza zmienia rekomendacje systemu Mamdani. Oba bloki są na razie szkicem.
+i pokazuje, jak jego prognoza zmienia rekomendacje systemu Mamdani. Oba skrypty działają, ale system
+nie był jeszcze strojony.
 
 ## Zastrzeżenie
 
