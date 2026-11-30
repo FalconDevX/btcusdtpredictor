@@ -125,11 +125,12 @@ def wejscia_wyjscia():
         ax.text(3.45, y + 0.25, zrodlo, ha="left", va="center", fontsize=11.5, color=SZARY)
         strzalka(ax, (8.55, y + 0.45), (9.25, y + 0.45) if y < 3 else (11.8, y + 0.45))
 
-    # Od świec do wskaźników: jedna linia rozchodząca się na dwie grupy.
+    # Od świec do wskaźników: wspólny pień i osobna strzałka do każdego wskaźnika.
+    srodki = [y + 0.45 for _, _, _, y in zmienne]
     ax.plot([2.6, 2.9], [2.85, 2.85], color=SZARY, linewidth=1.3)
-    ax.plot([2.9, 2.9], [1.65, 4.42], color=SZARY, linewidth=1.3)
-    strzalka(ax, (2.9, 4.42), (3.25, 4.42))
-    strzalka(ax, (2.9, 1.65), (3.25, 1.65))
+    ax.plot([2.9, 2.9], [min(srodki), max(srodki)], color=SZARY, linewidth=1.3)
+    for srodek in srodki:
+        strzalka(ax, (2.9, srodek), (3.25, srodek))
 
     ramka(ax, 9.25, 0.3, 1.9, 2.7, "ANFIS", "uczy się\nz danych", kolor=FIOLET, tlo="#211E33", gruba=True, tekst=T)
     ramka(ax, 11.8, 3.3, 1.9, 2.2, "Mamdani", "27 reguł", kolor=ZLOTO, tlo="#2A2415", gruba=True, tekst=T)
