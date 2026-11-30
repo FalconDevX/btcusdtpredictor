@@ -39,6 +39,10 @@ npm run dev
 
 Potem otwórz http://localhost:3000.
 
+Wersja online: https://btcusdtpredictor.vercel.app. Vercel buduje ją automatycznie z folderu `web/`
+po każdym wypchnięciu zmian na gałąź `main`. Pokazuje dane z pliku CSV w repo, więc żeby je odświeżyć,
+trzeba uruchomić skrypt pobierający i wypchnąć nowy plik.
+
 ## Uruchomienie systemu rozmytego
 
 Kod bloków ANFIS i Mamdani jeszcze nie istnieje. Ta sekcja zostanie uzupełniona o wymagane środowisko,
