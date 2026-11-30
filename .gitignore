@@ -1,2 +1,5 @@
 .vercel
 .env*
+# Nazwiska zespołu i prezentacja z nazwiskami zostają lokalnie (repo jest publiczne).
+prezentacja/zespol.txt
+prezentacja/*_zespol.pptx
