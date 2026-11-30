@@ -1,0 +1,355 @@
+"""Buduje prezentację projektu na szablonie prowadzącej.
+
+Uruchomienie z głównego folderu repozytorium:
+    python prezentacja/generuj_grafiki.py      (grafiki pomocnicze)
+    python prezentacja/zbuduj_prezentacje.py   (plik PPTX)
+
+Wynik: prezentacja/Prezentacja_FIS_BTCUSDT.pptx
+Wymaga bibliotek python-pptx i Pillow.
+
+Skrypt bierze z szablonu rozmiar slajdu i motyw, a wszystkie slajdy rysuje od nowa
+w tym samym stylu (granatowy pasek, koralowy numer, białe karty na kremowym tle).
+Wykresy pochodzą z matlab/wykresy/ i prezentacja/grafiki/.
+
+Liczby na slajdach pochodzą z uruchomienia demo_mamdani i demo_anfis w MATLAB-ie.
+Po strojeniu systemu trzeba je tutaj poprawić i zbudować prezentację ponownie.
+"""
+
+from pathlib import Path
+
+from PIL import Image
+from pptx import Presentation
+from pptx.dml.color import RGBColor
+from pptx.enum.shapes import MSO_SHAPE
+from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
+from pptx.util import Inches, Pt
+
+REPO = Path(__file__).resolve().parent.parent
+SZABLON = REPO / "requirements" / "Szablon_prezentacji_projekt_FIS_2026-2027.pptx"
+WYNIK = REPO / "prezentacja" / "Prezentacja_FIS_BTCUSDT.pptx"
+WYKRESY = REPO / "matlab" / "wykresy"
+GRAFIKI = REPO / "prezentacja" / "grafiki"
+
+# Kolory z szablonu.
+GRANAT = RGBColor(0x18, 0x31, 0x43)
+KORAL = RGBColor(0xE8, 0x69, 0x5D)
+MORSKI = RGBColor(0x27, 0x89, 0x9E)
+ZIELEN = RGBColor(0x4F, 0x9A, 0x78)
+FIOLET = RGBColor(0x77, 0x5C, 0x99)
+KREM = RGBColor(0xFA, 0xF6, 0xED)
+BIALY = RGBColor(0xFF, 0xFF, 0xFF)
+SZARY = RGBColor(0x5B, 0x65, 0x70)
+JASNY = RGBColor(0xDC, 0xEF, 0xF4)
+
+CZCIONKA = "Arial"
+STOPKA = "Projekt FIS  •  Inżynieria wiedzy i systemy ekspertowe"
+
+
+def tekst(slajd, x, y, w, h, wiersze, rozmiar=16, kolor=GRANAT, gruby=False,
+          wyrownanie=PP_ALIGN.LEFT, odstep=8, srodek=False):
+    """Pole tekstowe. `wiersze` to napis albo lista; element listy może być krotką (napis, gruby)."""
+    pole = slajd.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
+    ramka = pole.text_frame
+    ramka.word_wrap = True
+    ramka.margin_left = ramka.margin_right = Inches(0.05)
+    ramka.margin_top = ramka.margin_bottom = Inches(0.03)
+    if srodek:
+        ramka.vertical_anchor = MSO_ANCHOR.MIDDLE
+    if isinstance(wiersze, str):
+        wiersze = [wiersze]
+    for nr, wiersz in enumerate(wiersze):
+        napis, czy_gruby = wiersz if isinstance(wiersz, tuple) else (wiersz, gruby)
+        akapit = ramka.paragraphs[0] if nr == 0 else ramka.add_paragraph()
+        akapit.alignment = wyrownanie
+        akapit.space_after = Pt(odstep)
+        fragment = akapit.add_run()
+        fragment.text = napis
+        fragment.font.name = CZCIONKA
+        fragment.font.size = Pt(rozmiar)
+        fragment.font.bold = czy_gruby
+        fragment.font.color.rgb = kolor
+    return pole
+
+
+def prostokat(slajd, x, y, w, h, kolor, zaokraglony=False):
+    ksztalt = MSO_SHAPE.ROUNDED_RECTANGLE if zaokraglony else MSO_SHAPE.RECTANGLE
+    figura = slajd.shapes.add_shape(ksztalt, Inches(x), Inches(y), Inches(w), Inches(h))
+    figura.fill.solid()
+    figura.fill.fore_color.rgb = kolor
+    figura.line.fill.background()
+    figura.shadow.inherit = False
+    if zaokraglony:
+        figura.adjustments[0] = min(0.5, 0.12 / min(w, h))
+    return figura
+
+
+def karta(slajd, x, y, w, h, naglowek=None, wiersze=None, rozmiar=16, kolor_naglowka=KORAL):
+    """Biała karta z opcjonalnym nagłówkiem i treścią."""
+    prostokat(slajd, x, y, w, h, BIALY, zaokraglony=True)
+    gora = y + 0.25
+    if naglowek:
+        tekst(slajd, x + 0.3, gora, w - 0.6, 0.35, naglowek, rozmiar=12, kolor=kolor_naglowka, gruby=True)
+        gora += 0.5
+    if wiersze:
+        tekst(slajd, x + 0.3, gora, w - 0.6, y + h - gora - 0.2, wiersze, rozmiar=rozmiar)
+
+
+def pigulka(slajd, x, y, w, napis, kolor=KORAL):
+    prostokat(slajd, x, y, w, 0.42, kolor, zaokraglony=True)
+    tekst(slajd, x, y, w, 0.42, napis, rozmiar=10, kolor=BIALY, gruby=True,
+          wyrownanie=PP_ALIGN.CENTER, odstep=0, srodek=True)
+
+
+def obraz(slajd, plik, x, y, w, h):
+    """Wstawia obraz w całości, wyśrodkowany w podanym polu, bez zmiany proporcji."""
+    szer_px, wys_px = Image.open(plik).size
+    skala = min(w / szer_px, h / wys_px)
+    szer, wys = szer_px * skala, wys_px * skala
+    slajd.shapes.add_picture(str(plik), Inches(x + (w - szer) / 2), Inches(y + (h - wys) / 2),
+                             width=Inches(szer), height=Inches(wys))
+
+
+def tabela(slajd, x, y, szerokosci, wiersze, rozmiar=13, wys_wiersza=0.5, do_prawej=()):
+    """Prawdziwa tabela: pierwszy wiersz to nagłówek, pierwsza kolumna jest pogrubiona."""
+    figura = slajd.shapes.add_table(len(wiersze), len(szerokosci), Inches(x), Inches(y),
+                                    Inches(sum(szerokosci)), Inches(wys_wiersza * len(wiersze)))
+    siatka = figura.table
+    for k, szer in enumerate(szerokosci):
+        siatka.columns[k].width = Inches(szer)
+    for w, wiersz in enumerate(wiersze):
+        siatka.rows[w].height = Inches(wys_wiersza)
+        for k, napis in enumerate(wiersz):
+            komorka = siatka.cell(w, k)
+            komorka.fill.solid()
+            komorka.fill.fore_color.rgb = JASNY if w == 0 else BIALY
+            komorka.vertical_anchor = MSO_ANCHOR.MIDDLE
+            komorka.margin_left = komorka.margin_right = Inches(0.1)
+            akapit = komorka.text_frame.paragraphs[0]
+            akapit.alignment = PP_ALIGN.RIGHT if k in do_prawej else PP_ALIGN.LEFT
+            fragment = akapit.add_run()
+            fragment.text = napis
+            fragment.font.name = CZCIONKA
+            fragment.font.size = Pt(rozmiar)
+            fragment.font.bold = w == 0 or k == 0
+            fragment.font.color.rgb = GRANAT
+    return figura
+
+
+def nowy_slajd(prezentacja):
+    slajd = prezentacja.slides.add_slide(prezentacja.slide_layouts[6])  # układ pusty
+    for symbol in list(slajd.placeholders):
+        symbol._element.getparent().remove(symbol._element)
+    slajd.background.fill.solid()
+    slajd.background.fill.fore_color.rgb = KREM
+    return slajd
+
+
+def slajd_tresci(prezentacja, numer, tytul, etykieta, kolor_etykiety=KORAL):
+    """Slajd w stylu szablonu: pasek z numerem i tytułem, pigułka z nazwą części, stopka."""
+    slajd = nowy_slajd(prezentacja)
+    prostokat(slajd, 0, 0, 13.333, 0.78, GRANAT)
+    prostokat(slajd, 0, 0, 0.18, 0.78, KORAL)
+    tekst(slajd, 0.45, 0.12, 0.75, 0.55, f"{numer:02d}", rozmiar=18, kolor=KORAL, gruby=True, odstep=0, srodek=True)
+    tekst(slajd, 1.15, 0.12, 11.9, 0.55, tytul, rozmiar=21, kolor=BIALY, gruby=True, odstep=0, srodek=True)
+    pigulka(slajd, 0.65, 1.0, 0.25 + 0.105 * len(etykieta), etykieta, kolor_etykiety)
+    tekst(slajd, 0.55, 7.12, 12.1, 0.25, STOPKA, rozmiar=8, kolor=SZARY, wyrownanie=PP_ALIGN.RIGHT, odstep=0)
+    return slajd
+
+
+def zbuduj():
+    prezentacja = Presentation(str(SZABLON))
+    # Usuwamy slajdy-instrukcje z szablonu; zostaje jego rozmiar i motyw.
+    lista = prezentacja.slides._sldIdLst
+    for wpis in list(lista):
+        prezentacja.part.drop_rel(wpis.rId)
+        lista.remove(wpis)
+
+    # 1. Tytuł i zespół ------------------------------------------------------------
+    s = nowy_slajd(prezentacja)
+    prostokat(s, 0, 0, 13.333, 2.6, GRANAT)
+    prostokat(s, 0, 0, 0.22, 2.6, KORAL)
+    tekst(s, 0.75, 0.45, 11.8, 1.3, "Hybrydowy system rozmyty ANFIS–Mamdani wspomagający decyzje inwestycyjne na rynku BTC/USDT",
+          rozmiar=30, kolor=BIALY, gruby=True, odstep=0)
+    tekst(s, 0.78, 1.95, 11.2, 0.4, "System wnioskowania rozmytego (FIS)", rozmiar=16, kolor=JASNY, odstep=0)
+    pigulka(s, 0.78, 3.05, 2.05, "ZESPÓŁ 3-OSOBOWY", MORSKI)
+    tekst(s, 0.78, 3.65, 5.3, 1.6, ["[Imię i nazwisko]", "[Imię i nazwisko]", "[Imię i nazwisko]"], rozmiar=18)
+    karta(s, 6.55, 3.05, 5.95, 2.6, "CEL SYSTEMU",
+          ["Raz dziennie podpowiada inwestorowi, czy zwiększyć, utrzymać czy zmniejszyć pozycję w BTC.",
+           "Wynik: rekomendacja od −100 (sprzedaj) do +100 (kup)."], rozmiar=16)
+    tekst(s, 0.8, 6.75, 11.7, 0.35, "Inżynieria wiedzy i systemy ekspertowe  •  Projekt FIS  •  rok akademicki 2026/2027",
+          rozmiar=11, kolor=SZARY, odstep=0)
+
+    # 2. Problem i zastosowanie -----------------------------------------------------
+    s = slajd_tresci(prezentacja, 2, "Inwestor potrzebuje jednej czytelnej wskazówki dziennie", "PROBLEM I ZASTOSOWANIE")
+    karta(s, 0.65, 1.7, 5.85, 5.1, "PROBLEM, UŻYTKOWNIK, DECYZJA", [
+        ("Problem", True),
+        "Wskaźniki techniczne dają sprzeczne sygnały, a sztywne progi typu „RSI powyżej 70” zmieniają decyzję skokowo.",
+        ("Użytkownik", True),
+        "Inwestor indywidualny, który decyduje raz dziennie, po zamknięciu świecy.",
+        ("Decyzja", True),
+        "Zwiększyć, utrzymać czy zmniejszyć pozycję w BTC.",
+    ], rozmiar=17)
+    karta(s, 6.85, 1.7, 5.85, 5.1, "DLACZEGO LOGIKA ROZMYTA", [
+        "• Wiedza analityków jest opisowa: „rynek wyprzedany”, „trend silny”, „zmienność wysoka”.",
+        "• Granice tych pojęć są płynne: RSI 69 i RSI 71 to prawie ta sama sytuacja.",
+        "• Reguły da się przeczytać i uzasadnić, więc inwestor wie, skąd wzięła się rekomendacja.",
+        "• Wynik zmienia się płynnie razem z rynkiem, bez skoków na progach.",
+    ], rozmiar=17, kolor_naglowka=MORSKI)
+
+    # 3. Wejścia i wyjścia -----------------------------------------------------------
+    s = slajd_tresci(prezentacja, 3, "Pięć wskaźników ze świec dziennych, jedno wyjście: rekomendacja", "WEJŚCIA I WYJŚCIE", MORSKI)
+    tabela(s, 0.65, 1.7, [3.1, 1.6, 1.5, 3.9, 1.95], [
+        ["Zmienna", "Zakres", "Jednostka", "Jak ją pozyskujemy", "Trafia do"],
+        ["RSI z 14 dni", "0 do 100", "punkty", "z cen zamknięcia", "Mamdani"],
+        ["Trend", "−30 do +30", "%", "cena względem średniej z 50 dni", "Mamdani"],
+        ["Średnia zmienność", "0 do 15", "% ceny", "średni zakres dnia z 14 dni (ATR)", "ANFIS"],
+        ["Zakres dnia", "0 do 20", "% ceny", "maksimum minus minimum dnia", "ANFIS"],
+        ["Wolumen względny", "0 do 5", "krotność", "wolumen względem średniej z 20 dni", "ANFIS"],
+        ["Prognoza zmienności", "0 do 15", "% ceny", "wyjście bloku ANFIS", "Mamdani"],
+        ["Rekomendacja (wyjście)", "−100 do +100", "punkty", "wyjście systemu Mamdani", "inwestor"],
+    ], rozmiar=13, wys_wiersza=0.55)
+    tekst(s, 0.65, 6.3, 12.0, 0.6,
+          "Dane: 2525 świec dziennych BTC/USDT z publicznego API giełdy Binance, od 1 stycznia 2020 do 29 listopada 2026, bez luk. "
+          "Wszystkie wejścia są obserwowalne: liczymy je wprost z cen i wolumenu.", rozmiar=12, kolor=SZARY)
+
+    # 4. Typ i architektura FIS -------------------------------------------------------
+    s = slajd_tresci(prezentacja, 4, "ANFIS przewiduje zmienność, Mamdani zamienia ją na rekomendację", "TYP I ARCHITEKTURA FIS", FIOLET)
+    prostokat(s, 0.65, 1.7, 12.05, 3.6, BIALY, zaokraglony=True)
+    obraz(s, GRAFIKI / "architektura.png", 0.9, 1.8, 11.55, 3.4)
+    kolumny = [
+        ("Mamdani", "Wiedza o rynku jest opisowa, a wynik ma dać się przeczytać i uzasadnić."),
+        ("ANFIS", "Zmienności nie opiszemy regułami z głowy, ale grupuje się ona w czasie, więc da się jej nauczyć z danych."),
+        ("Połączenie", "Prognoza ANFIS jest trzecim wejściem systemu Mamdani."),
+    ]
+    for nr, (naglowek, zdanie) in enumerate(kolumny):
+        tekst(s, 0.65 + nr * 4.1, 5.5, 3.85, 1.5, [(naglowek, True), zdanie], rozmiar=14, odstep=4)
+
+    # 5. Zbiory rozmyte ---------------------------------------------------------------
+    s = slajd_tresci(prezentacja, 5, "Trzy zbiory na zmienną: trapezy na skrajach, trójkąt w środku", "ZMIENNE LINGWISTYCZNE I ZBIORY", ZIELEN)
+    prostokat(s, 0.65, 1.7, 7.6, 5.1, BIALY, zaokraglony=True)
+    obraz(s, WYKRESY / "funkcje_przynaleznosci.png", 0.8, 1.85, 7.3, 4.8)
+    karta(s, 8.55, 1.7, 4.15, 5.1, "PARAMETRY FUNKCJI", [
+        ("RSI [punkty]", True),
+        "wyprzedany [0 0 30 45], neutralny [30 50 70], wykupiony [55 70 100 100]",
+        ("Trend [%]", True),
+        "spadkowy [−30 −30 −15 0], boczny [−10 0 10], wzrostowy [0 15 30 30]",
+        ("Zmienność [%]", True),
+        "niska [0 0 2 4], średnia [2 5 8], wysoka [6 10 15 15]",
+        ("Rekomendacja", True),
+        "sprzedaj [−100 −100 −60 −10], trzymaj [−40 0 40], kup [10 60 100 100]",
+    ], rozmiar=12, kolor_naglowka=ZIELEN)
+
+    # 6. Baza wiedzy ------------------------------------------------------------------
+    s = slajd_tresci(prezentacja, 6, "27 reguł: idź z trendem, RSI koryguje moment, zmienność hamuje", "ROZMYTA BAZA WIEDZY")
+    prostokat(s, 0.65, 1.7, 12.05, 3.75, BIALY, zaokraglony=True)
+    obraz(s, GRAFIKI / "baza_regul.png", 0.9, 1.8, 11.55, 3.55)
+    tekst(s, 0.65, 5.6, 12.05, 1.4, [
+        "Przykład: JEŻELI RSI jest wyprzedany I trend jest wzrostowy I zmienność jest niska TO rekomendacja jest kup.",
+        "Operatory: I = minimum, implikacja = minimum, agregacja = maksimum, wyostrzanie = środek ciężkości.",
+        "Źródło wiedzy: zasady analizy technicznej (podążanie za trendem, RSI jako sygnał wykupienia i wyprzedania).",
+    ], rozmiar=13, odstep=5)
+
+    # 7. Implementacja i demo -----------------------------------------------------------
+    s = slajd_tresci(prezentacja, 7, "System działa w MATLAB-ie, dwa skrypty uruchamiają całość", "IMPLEMENTACJA I DEMO", MORSKI)
+    karta(s, 0.65, 1.7, 5.85, 5.1, "ŚRODOWISKO I PLIKI", [
+        "MATLAB R2026b z dodatkiem Fuzzy Logic Toolbox.",
+        ("policz_wskazniki.m", True), "liczy wskaźniki ze świec dziennych",
+        ("zbuduj_mamdani.m", True), "tworzy system Mamdani z tabeli relacji",
+        ("zbuduj_anfis.m", True), "tworzy i uczy blok ANFIS",
+        ("demo_mamdani.m, demo_anfis.m", True), "scenariusze, wykresy, porównania",
+    ], rozmiar=15)
+    karta(s, 6.85, 1.7, 5.85, 5.1, "DEMO NA ŻYWO", [
+        "1. Uruchamiamy demo_mamdani: tabela sześciu scenariuszy i wykresy.",
+        "2. Otwieramy rekomendacja_btc.fis w Fuzzy Logic Designer i zmieniamy wejścia w podglądzie reguł.",
+        "3. Uruchamiamy demo_anfis: uczenie, błąd prognozy, porównanie z wersją bez ANFIS.",
+        "Kod i dane: github.com/FalconDevX/btcusdtpredictor",
+    ], rozmiar=17, kolor_naglowka=MORSKI)
+
+    # 8. Scenariusze ------------------------------------------------------------------
+    s = slajd_tresci(prezentacja, 8, "Sześć scenariuszy testowych, każdy z oczekiwaną rekomendacją", "SCENARIUSZE WNIOSKOWANIA", ZIELEN)
+    tabela(s, 0.65, 1.7, [4.6, 1.1, 1.3, 1.6, 1.75, 1.7], [
+        ["Scenariusz", "RSI", "Trend", "Zmienność", "Rekomendacja", "Odczyt"],
+        ["Dołek w trendzie wzrostowym", "25", "+12%", "2,0%", "+64,6", "kup"],
+        ["Rynek boczny, spokojny", "50", "0%", "3,0%", "0,0", "trzymaj"],
+        ["Odbicie w trendzie spadkowym", "80", "−12%", "3,0%", "−61,4", "sprzedaj"],
+        ["Silna hossa, rynek wykupiony", "75", "+18%", "2,5%", "0,0", "trzymaj"],
+        ["Krach, wysoka zmienność", "45", "−20%", "9,0%", "−64,1", "sprzedaj"],
+        ["Wzrost przy bardzo wysokiej zmienności", "30", "+10%", "11,0%", "0,0", "trzymaj"],
+    ], rozmiar=14, wys_wiersza=0.58, do_prawej=(1, 2, 3, 4))
+    tekst(s, 0.65, 6.0, 12.0, 0.9, [
+        "Wszystkie sześć wyników zgadza się z oczekiwaniem. System nie kupuje rynku wykupionego i wstrzymuje się przy bardzo wysokiej zmienności.",
+        "Odczyt słowny: powyżej +25 „kup”, poniżej −25 „sprzedaj”, pomiędzy „trzymaj” (progi umowne).",
+    ], rozmiar=12, kolor=SZARY, odstep=4)
+
+    # 9. Trendy i powierzchnie -----------------------------------------------------------
+    s = slajd_tresci(prezentacja, 9, "Powierzchnie pokazują płynne przejścia między decyzjami", "ANALIZA TRENDÓW", FIOLET)
+    prostokat(s, 0.65, 1.7, 12.05, 4.25, BIALY, zaokraglony=True)
+    obraz(s, WYKRESY / "powierzchnie.png", 0.8, 1.8, 11.75, 4.05)
+    tekst(s, 0.65, 6.1, 12.05, 0.9, [
+        "Rekomendacja rośnie z trendem i spada, gdy RSI wchodzi w strefę wykupienia. Przy wysokiej zmienności wyższe poziomy „kup” znikają.",
+        "Trzecie wejście jest na każdym wykresie stałe: RSI 50, trend 0%, zmienność 3%.",
+    ], rozmiar=12, kolor=SZARY, odstep=4)
+
+    # 10. Symulacja w czasie --------------------------------------------------------------
+    s = slajd_tresci(prezentacja, 10, "Na historii system najczęściej każe trzymać: 69% dni", "SYMULACJA W CZASIE", MORSKI)
+    prostokat(s, 0.65, 1.7, 8.4, 5.1, BIALY, zaokraglony=True)
+    obraz(s, WYKRESY / "symulacja_w_czasie.png", 0.8, 1.85, 8.1, 4.8)
+    karta(s, 9.35, 1.7, 3.35, 5.1, "CO WIDAĆ", [
+        "2476 dni historii: kup 16%, trzymaj 69%, sprzedaj 15%.",
+        "Rekomendacja schodzi poniżej zera w spadkach i wraca powyżej, gdy trend się odwraca.",
+        "System reaguje z opóźnieniem, bo trend liczymy ze średniej z 50 dni.",
+    ], rozmiar=15, kolor_naglowka=MORSKI)
+
+    # 11. ANFIS ---------------------------------------------------------------------------
+    s = slajd_tresci(prezentacja, 11, "ANFIS bije prognozy naiwne, ale uczenie niczego nie poprawia", "OCENA BLOKU ANFIS", FIOLET)
+    prostokat(s, 0.65, 1.7, 5.9, 4.1, BIALY, zaokraglony=True)
+    obraz(s, GRAFIKI / "bledy_prognozy.png", 0.8, 1.85, 5.6, 3.8)
+    prostokat(s, 6.8, 1.7, 5.9, 4.1, BIALY, zaokraglony=True)
+    obraz(s, WYKRESY / "anfis_przebieg_uczenia.png", 6.95, 1.85, 5.6, 3.8)
+    tekst(s, 0.65, 5.95, 12.05, 1.1, [
+        "Podział w czasie, bez losowania: 1732 dni uczących, 371 walidacyjnych, 372 testowe (ostatni rok).",
+        "Błąd 1,86 jest niższy niż w prognozach naiwnych (2,19 i 1,98), ale minimalnie wyższy niż w regresji liniowej (1,84).",
+        "Najlepsza jest epoka 1 z 60: błąd uczący stoi w miejscu, a walidacyjny powoli rośnie.",
+    ], rozmiar=12, kolor=SZARY, odstep=4)
+
+    # 12. Ocena i strojenie ------------------------------------------------------------------
+    s = slajd_tresci(prezentacja, 12, "System działa, lecz prognoza ANFIS prawie nie zmienia decyzji", "OCENA POPRAWNOŚCI I STROJENIE")
+    karta(s, 0.65, 1.7, 3.85, 5.1, "CO DZIAŁA", [
+        "• 6 z 6 scenariuszy zgodnych z oczekiwaniem.",
+        "• Powierzchnie zgodne z intuicją i wiedzą z analizy technicznej.",
+        "• ANFIS lepszy od obu prognoz naiwnych na danych, których nie widział.",
+    ], rozmiar=16, kolor_naglowka=ZIELEN)
+    karta(s, 4.75, 1.7, 3.85, 5.1, "OGRANICZENIA", [
+        "• Wersja z ANFIS różni się od wersji bez niego średnio o 1,3 punktu.",
+        "• Uczenie ANFIS nie poprawia modelu po pierwszej epoce.",
+        "• Trend wychodzi poza zakres ±30% w 110 z 2476 dni i jest przycinany.",
+        "• System nie uwzględnia prowizji ani wiadomości z rynku.",
+    ], rozmiar=16)
+    karta(s, 8.85, 1.7, 3.85, 5.1, "PLAN STROJENIA", [
+        "• Zawęzić zbiory zmienności w Mamdani, żeby prognoza realnie wpływała na wynik.",
+        "• Sprawdzić inne ustawienia ANFIS: liczbę zbiorów i krok uczenia.",
+        "• Poszerzyć zakres trendu albo zmienić sposób jego liczenia.",
+        "Strojenie nie zostało jeszcze wykonane.",
+    ], rozmiar=16, kolor_naglowka=FIOLET)
+
+    # 13. Wnioski i podział pracy ---------------------------------------------------------------
+    s = slajd_tresci(prezentacja, 13, "Reguły, które da się uzasadnić, dają czytelną rekomendację", "WNIOSKI I PODZIAŁ PRACY", ZIELEN)
+    karta(s, 0.65, 1.7, 5.85, 5.1, "NAJWAŻNIEJSZY WNIOSEK", [
+        "Cel został osiągnięty: system zamienia trzy liczby na jedną rekomendację, a każdą decyzję da się wytłumaczyć regułą.",
+        "Uczenie z danych pomaga tylko tam, gdzie dane coś niosą: zmienność da się przewidzieć lepiej niż naiwnie, kierunku ceny nie próbujemy przewidywać.",
+        "Odbiorca: inwestor indywidualny. System jest wsparciem decyzji, a nie poradą inwestycyjną.",
+    ], rozmiar=17, kolor_naglowka=ZIELEN)
+    karta(s, 6.85, 1.7, 5.85, 5.1, "PODZIAŁ PRACY", [
+        "Osoba 1: [zakres odpowiedzialności]",
+        "Osoba 2: [zakres odpowiedzialności]",
+        "Osoba 3: [zakres odpowiedzialności]",
+        ("Narzędzia generatywne", True),
+        "Claude (Anthropic): pisanie i debugowanie kodu, wykresy, redakcja materiałów. Zespół sprawdził wyniki i odpowiada za całość.",
+    ], rozmiar=17, kolor_naglowka=MORSKI)
+
+    prezentacja.save(str(WYNIK))
+    print("Zapisano", WYNIK, "- slajdów:", len(prezentacja.slides))
+
+
+if __name__ == "__main__":
+    zbuduj()

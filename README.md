@@ -59,6 +59,16 @@ Drugi skrypt uczy blok ANFIS (prognoza jutrzejszej zmienności), porównuje go z
 i pokazuje, jak jego prognoza zmienia rekomendacje systemu Mamdani. Oba skrypty działają, ale system
 nie był jeszcze strojony.
 
+## Prezentacja
+
+Plik `prezentacja/Prezentacja_FIS_BTCUSDT.pptx` powstaje ze skryptu (wymaga Pythona z bibliotekami
+`python-pptx`, `Pillow` i `matplotlib`):
+
+```
+python prezentacja/generuj_grafiki.py
+python prezentacja/zbuduj_prezentacje.py
+```
+
 ## Zastrzeżenie
 
 To projekt edukacyjny. System nie jest poradą inwestycyjną.
