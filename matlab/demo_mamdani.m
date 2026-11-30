@@ -55,11 +55,20 @@ zapisz_wykres(fullfile(folderWykresow, 'funkcje_przynaleznosci.png'));
 % Kazda powierzchnia pokazuje rekomendacje dla dwoch wejsc; trzecie jest stale.
 pary = [1 2; 1 3; 2 3];
 stale = [50 0 3];  % RSI neutralny, trend boczny, zmiennosc srednia
-figure('Name', 'Powierzchnie wnioskowania', 'Position', [100 100 1500 450]);
+figure('Name', 'Powierzchnie wnioskowania', 'Position', [100 100 1700 560]);
+% Kat widoku kazdej powierzchni: [obrot, wysokosc]. Dobrany tak, zeby niskie wartosci (sprzedaj)
+% byly z przodu, a wysokie (kup) z tylu i nic sie nie zaslanialo.
+katy = [45 26; 135 26; -135 26];
 for k = 1:3
     subplot(1, 3, k);
-    opcje = gensurfOptions('InputIndex', pary(k, :), 'ReferenceInputs', stale);
+    % Gesta siatka (45 x 45 punktow) daje gladka powierzchnie. Domyslne 15 x 15 wyglada kanciasto.
+    opcje = gensurfOptions('InputIndex', pary(k, :), 'ReferenceInputs', stale, 'NumGridPoints', 45);
     gensurf(fis, opcje);
+    powierzchnia = findobj(gca, 'Type', 'surface');
+    set(powierzchnia, 'FaceColor', 'interp', 'EdgeColor', [1 1 1], 'EdgeAlpha', 0.07);
+    view(katy(k, 1), katy(k, 2));
+    zlim([-80 80]);
+    clim([-70 70]);
     title(sprintf('%s i %s', fis.Inputs(pary(k, 1)).Name, fis.Inputs(pary(k, 2)).Name));
 end
 zapisz_wykres(fullfile(folderWykresow, 'powierzchnie.png'));
