@@ -35,7 +35,7 @@ plt.rcParams.update({
 })
 
 
-def ramka(ax, x, y, w, h, tytul, opis="", kolor=SZARY, tlo=TLO, gruba=False):
+def ramka(ax, x, y, w, h, tytul, opis="", kolor=SZARY, tlo=TLO, gruba=False, tekst=1.0):
     """Prostokąt z tytułem i opcjonalnym opisem pod spodem."""
     ax.add_patch(
         FancyBboxPatch(
@@ -43,10 +43,10 @@ def ramka(ax, x, y, w, h, tytul, opis="", kolor=SZARY, tlo=TLO, gruba=False):
             linewidth=2.2 if gruba else 1.3, edgecolor=kolor, facecolor=tlo,
         )
     )
-    srodek_y = y + h / 2 + (0.16 if opis else 0)
-    ax.text(x + w / 2, srodek_y, tytul, ha="center", va="center", fontsize=13, fontweight="bold")
+    srodek_y = y + h / 2 + (0.16 * tekst if opis else 0)
+    ax.text(x + w / 2, srodek_y, tytul, ha="center", va="center", fontsize=13 * tekst, fontweight="bold")
     if opis:
-        ax.text(x + w / 2, srodek_y - 0.36, opis, ha="center", va="center", fontsize=10.5, color=SZARY)
+        ax.text(x + w / 2, srodek_y - 0.36 * tekst, opis, ha="center", va="center", fontsize=10.5 * tekst, color=SZARY)
 
 
 def strzalka(ax, poczatek, koniec, styl="arc3"):
@@ -94,6 +94,59 @@ def architektura():
     ax.text(7.8, 1.2, "prognoza\nzmienności", ha="left", va="bottom", fontsize=10.5, color=SZARY)
 
     fig.savefig(FOLDER / "architektura.png", dpi=200, bbox_inches="tight")
+    plt.close(fig)
+
+
+def wejscia_wyjscia():
+    """Przepływ zmiennych: skąd pochodzą, jaki mają zakres i jednostkę, dokąd trafiają."""
+    fig, ax = plt.subplots(figsize=(16.4, 5.6))
+    ax.set_xlim(0, 16.4)
+    ax.set_ylim(0, 5.6)
+    ax.axis("off")
+    T = 1.25  # powiększenie tekstu w ramkach
+
+    ramka(ax, 0.1, 2.25, 2.5, 1.2, "Świece dzienne", "Binance, 2525 dni", tekst=1.1)
+
+    # Pięć wskaźników: nazwa, zakres z jednostką i sposób pozyskania.
+    zmienne = [
+        ("RSI z 14 dni", "0 do 100 punktów", "z cen zamknięcia", 4.5),
+        ("Trend", "−30 do +30%", "cena względem średniej z 50 dni", 3.45),
+        ("Zakres dnia", "0 do 20% ceny", "maksimum minus minimum dnia", 2.25),
+        ("Średnia zmienność", "0 do 15% ceny", "średni zakres dnia z 14 dni", 1.2),
+        ("Wolumen względny", "0 do 5 razy", "względem średniej z 20 dni", 0.15),
+    ]
+    for nazwa, zakres, zrodlo, y in zmienne:
+        ax.add_patch(
+            FancyBboxPatch((3.25, y), 5.3, 0.9, boxstyle="round,pad=0,rounding_size=0.08",
+                           linewidth=0.9, edgecolor=JASNY, facecolor="#1E1E22")
+        )
+        ax.text(3.45, y + 0.6, nazwa, ha="left", va="center", fontsize=14.5, fontweight="bold")
+        ax.text(8.35, y + 0.6, zakres, ha="right", va="center", fontsize=13, color=ZLOTO)
+        ax.text(3.45, y + 0.25, zrodlo, ha="left", va="center", fontsize=11.5, color=SZARY)
+        strzalka(ax, (8.55, y + 0.45), (9.25, y + 0.45) if y < 3 else (11.8, y + 0.45))
+
+    # Od świec do wskaźników: jedna linia rozchodząca się na dwie grupy.
+    ax.plot([2.6, 2.9], [2.85, 2.85], color=SZARY, linewidth=1.3)
+    ax.plot([2.9, 2.9], [1.65, 4.42], color=SZARY, linewidth=1.3)
+    strzalka(ax, (2.9, 4.42), (3.25, 4.42))
+    strzalka(ax, (2.9, 1.65), (3.25, 1.65))
+
+    ramka(ax, 9.25, 0.3, 1.9, 2.7, "ANFIS", "uczy się\nz danych", kolor=FIOLET, tlo="#211E33", gruba=True, tekst=T)
+    ramka(ax, 11.8, 3.3, 1.9, 2.2, "Mamdani", "27 reguł", kolor=ZLOTO, tlo="#2A2415", gruba=True, tekst=T)
+    ramka(ax, 13.45, 0.7, 2.85, 1.6, "Rekomendacja", "−100 do +100\npunktów", tekst=T)
+
+    # Prognoza z ANFIS trafia do Mamdani jako trzecie wejście.
+    ax.plot([11.15, 12.75], [1.65, 1.65], color=SZARY, linewidth=1.3)
+    strzalka(ax, (12.75, 1.65), (12.75, 3.3))
+    ax.text(11.28, 1.78, "prognoza", ha="left", va="bottom", fontsize=12, color=SZARY)
+    ax.text(11.28, 1.52, "0 do 15% ceny", ha="left", va="top", fontsize=12, color=ZLOTO)
+
+    # Wynik systemu.
+    ax.plot([13.7, 14.85], [4.4, 4.4], color=SZARY, linewidth=1.3)
+    strzalka(ax, (14.85, 4.4), (14.85, 2.3))
+    ax.text(15.0, 3.35, "dla\ninwestora", ha="left", va="center", fontsize=12, color=SZARY)
+
+    fig.savefig(FOLDER / "wejscia_wyjscia.png", dpi=200, bbox_inches="tight")
     plt.close(fig)
 
 
@@ -163,6 +216,7 @@ def bledy_prognozy():
 
 if __name__ == "__main__":
     architektura()
+    wejscia_wyjscia()
     baza_regul()
     bledy_prognozy()
     print("Zapisano grafiki w", FOLDER)
