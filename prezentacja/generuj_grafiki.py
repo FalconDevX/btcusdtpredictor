@@ -21,17 +21,21 @@ FOLDER = Path(__file__).parent / "grafiki"
 FOLDER.mkdir(exist_ok=True)
 
 # Kolory wspólne dla całej prezentacji.
-ATRAMENT = "#1F2933"
-SZARY = "#6B7785"
-JASNY = "#E4E7EB"
-NIEBIESKI = "#1F6F8B"  # Mamdani, „kup”
-FIOLET = "#7A5BA8"  # ANFIS
-CEGLA = "#C8553D"  # „sprzedaj”
+TLO = "#141416"  # tło kart na slajdach
+ATRAMENT = "#ECEBE6"
+SZARY = "#9A988F"
+JASNY = "#34343A"
+ZLOTO = "#C9A24D"  # Mamdani, „kup”
+FIOLET = "#9B8AF0"  # ANFIS, „sprzedaj”
 
-plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 12, "text.color": ATRAMENT})
+plt.rcParams.update({
+    "font.family": "DejaVu Sans", "font.size": 12, "text.color": ATRAMENT,
+    "axes.labelcolor": SZARY, "xtick.color": ATRAMENT, "ytick.color": ATRAMENT,
+    "figure.facecolor": TLO, "axes.facecolor": TLO, "savefig.facecolor": TLO,
+})
 
 
-def ramka(ax, x, y, w, h, tytul, opis="", kolor=SZARY, tlo="white", gruba=False):
+def ramka(ax, x, y, w, h, tytul, opis="", kolor=SZARY, tlo=TLO, gruba=False):
     """Prostokąt z tytułem i opcjonalnym opisem pod spodem."""
     ax.add_patch(
         FancyBboxPatch(
@@ -68,12 +72,12 @@ def architektura():
     for nazwa, y in zip(nazwy, wysokosci):
         ax.add_patch(
             FancyBboxPatch((2.8, y - 0.2), 2.1, 0.4, boxstyle="round,pad=0,rounding_size=0.08",
-                           linewidth=0.8, edgecolor=JASNY, facecolor="#F5F7FA")
+                           linewidth=0.8, edgecolor=JASNY, facecolor="#1E1E22")
         )
         ax.text(3.85, y, nazwa, ha="center", va="center", fontsize=11)
 
-    ramka(ax, 5.8, 0.35, 1.9, 1.5, "ANFIS", "uczy się z danych\n8 reguł", kolor=FIOLET, tlo="#F3EEF9", gruba=True)
-    ramka(ax, 8.6, 2.3, 2.7, 1.45, "Mamdani", "27 reguł eksperckich\nśrodek ciężkości", kolor=NIEBIESKI, tlo="#E9F3F7", gruba=True)
+    ramka(ax, 5.8, 0.35, 1.9, 1.5, "ANFIS", "uczy się z danych\n8 reguł", kolor=FIOLET, tlo="#211E33", gruba=True)
+    ramka(ax, 8.6, 2.3, 2.7, 1.45, "Mamdani", "27 reguł eksperckich\nśrodek ciężkości", kolor=ZLOTO, tlo="#2A2415", gruba=True)
     ramka(ax, 9.3, 0.35, 2.0, 1.1, "Rekomendacja", "od −100 do +100")
 
     strzalka(ax, (2.1, 2.15), (2.6, 2.15))
@@ -89,7 +93,7 @@ def architektura():
     ax.text(6.85, 3.15, "RSI i trend wprost", ha="center", va="bottom", fontsize=10.5, color=SZARY)
     ax.text(7.8, 1.2, "prognoza\nzmienności", ha="left", va="bottom", fontsize=10.5, color=SZARY)
 
-    fig.savefig(FOLDER / "architektura.png", dpi=200, bbox_inches="tight", facecolor="white")
+    fig.savefig(FOLDER / "architektura.png", dpi=200, bbox_inches="tight")
     plt.close(fig)
 
 
@@ -103,8 +107,8 @@ def baza_regul():
     wiersze = ["wyprzedany", "neutralny", "wykupiony"]
     kolumny = ["spadkowy", "boczny", "wzrostowy"]
     slowa = {"S": "sprzedaj", "T": "trzymaj", "K": "kup"}
-    tla = {"S": CEGLA, "T": "#EEF0F3", "K": NIEBIESKI}
-    litery = {"S": "white", "T": ATRAMENT, "K": "white"}
+    tla = {"S": FIOLET, "T": "#26262B", "K": ZLOTO}
+    litery = {"S": "#141416", "T": SZARY, "K": "#141416"}
 
     fig, osie = plt.subplots(1, 3, figsize=(10, 3.3))
     for nr, (ax, (tytul, tabela)) in enumerate(zip(osie, tabele.items())):
@@ -128,7 +132,7 @@ def baza_regul():
             ax.set_ylabel("RSI", fontsize=11, color=SZARY)
         ax.set_title("trend", fontsize=11, color=SZARY, pad=22)
     fig.tight_layout()
-    fig.savefig(FOLDER / "baza_regul.png", dpi=200, bbox_inches="tight", facecolor="white")
+    fig.savefig(FOLDER / "baza_regul.png", dpi=200, bbox_inches="tight")
     plt.close(fig)
 
 
@@ -153,7 +157,7 @@ def bledy_prognozy():
     ax.spines["left"].set_color(JASNY)
     ax.set_xlabel("błąd RMSE na danych testowych [punkty procentowe]", fontsize=11, color=SZARY)
     fig.tight_layout()
-    fig.savefig(FOLDER / "bledy_prognozy.png", dpi=200, bbox_inches="tight", facecolor="white")
+    fig.savefig(FOLDER / "bledy_prognozy.png", dpi=200, bbox_inches="tight")
     plt.close(fig)
 
 

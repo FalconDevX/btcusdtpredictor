@@ -26,7 +26,6 @@ fprintf('Najmniejszy blad walidacyjny w epoce %d z %d.\n\n', najlepszaEpoka, num
 
 %% 2. Przebieg uczenia: blad uczacy i walidacyjny
 figure('Name', 'Przebieg uczenia', 'Position', [100 100 900 450]);
-theme(gcf, 'light');   % jasne tlo, zeby wykres pasowal do slajdow
 plot(przebieg.bladUczacy, 'LineWidth', 1.5); hold on;
 plot(przebieg.bladWalidacyjny, 'LineWidth', 1.5);
 xline(najlepszaEpoka, '--');
@@ -34,11 +33,10 @@ xlabel('epoka'); ylabel('błąd RMSE [punkty procentowe]');
 legend('dane uczące', 'dane walidacyjne', 'wybrana epoka', 'Location', 'best');
 title('Uczenie ANFIS');
 grid on;
-exportgraphics(gcf, fullfile(folderWykresow, 'anfis_przebieg_uczenia.png'), 'Resolution', 200);
+zapisz_wykres(fullfile(folderWykresow, 'anfis_przebieg_uczenia.png'));
 
 %% 3. Funkcje przynaleznosci przed uczeniem i po nim
 figure('Name', 'Funkcje przynaleznosci ANFIS', 'Position', [100 100 1300 600]);
-theme(gcf, 'light');   % jasne tlo, zeby wykres pasowal do slajdow
 for i = 1:3
     subplot(2, 3, i);
     plotmf(przebieg.poczatkowy, 'input', i);
@@ -49,7 +47,7 @@ for i = 1:3
     title('po uczeniu');
     xlabel(D.opisyWejsc{i}); ylabel('stopień przynależności');
 end
-exportgraphics(gcf, fullfile(folderWykresow, 'anfis_funkcje_przynaleznosci.png'), 'Resolution', 200);
+zapisz_wykres(fullfile(folderWykresow, 'anfis_funkcje_przynaleznosci.png'));
 
 %% 4. Ocena na danych testowych
 % Dane testowe to najnowsze 15% dni. Model nie widzial ich ani w uczeniu, ani w walidacji.
@@ -74,23 +72,21 @@ else
 end
 
 figure('Name', 'Prognoza na danych testowych', 'Position', [100 100 1200 450]);
-theme(gcf, 'light');   % jasne tlo, zeby wykres pasowal do slajdow
-plot(D.datyTestowe, prawda, 'Color', [0.6 0.6 0.6]); hold on;
-plot(D.datyTestowe, prognoza, 'LineWidth', 1.5);
+plot(D.datyTestowe, prawda, 'Color', [0.45 0.45 0.45]); hold on;
+plot(D.datyTestowe, prognoza, 'LineWidth', 1.8, 'Color', [201 162 77] / 255);
 ylabel('zakres dnia [% ceny]');
 legend('rzeczywisty', 'prognoza ANFIS', 'Location', 'best');
 xtickformat('MM.yyyy');
 title('Prognoza zmienności na danych testowych');
 grid on;
-exportgraphics(gcf, fullfile(folderWykresow, 'anfis_prognoza_test.png'), 'Resolution', 200);
+zapisz_wykres(fullfile(folderWykresow, 'anfis_prognoza_test.png'));
 
 %% 5. Powierzchnia wyuczonego modelu
 figure('Name', 'Powierzchnia ANFIS', 'Position', [100 100 700 500]);
-theme(gcf, 'light');   % jasne tlo, zeby wykres pasowal do slajdow
 gensurf(anfisFis, gensurfOptions('InputIndex', [1 2]));
 xlabel(D.opisyWejsc{1}); ylabel(D.opisyWejsc{2}); zlabel('prognoza zakresu jutro [% ceny]');
 title('Prognoza w zależności od zakresu dziś i średniej z 14 dni');
-exportgraphics(gcf, fullfile(folderWykresow, 'anfis_powierzchnia.png'), 'Resolution', 200);
+zapisz_wykres(fullfile(folderWykresow, 'anfis_powierzchnia.png'));
 
 %% 6. Uklad hybrydowy: prognoza ANFIS jako wejscie "zmiennosc" systemu Mamdani
 % Porownujemy dwie wersje na okresie testowym:
@@ -112,7 +108,6 @@ rekBezAnfis = evalfis(mamdani, [rsi, trend, przytnij(T.zmiennosc(dzienDecyzji), 
 rekHybryda = evalfis(mamdani, [rsi, trend, przytnij(prognoza, 0, 15)]);
 
 figure('Name', 'Porownanie rekomendacji', 'Position', [100 100 1200 450]);
-theme(gcf, 'light');   % jasne tlo, zeby wykres pasowal do slajdow
 plot(D.datyTestowe, rekBezAnfis, 'LineWidth', 1.2); hold on;
 plot(D.datyTestowe, rekHybryda, 'LineWidth', 1.2);
 yline(0, '--');
@@ -122,7 +117,7 @@ legend('Mamdani bez ANFIS', 'układ hybrydowy', 'Location', 'best');
 xtickformat('MM.yyyy');
 title('Wpływ prognozy ANFIS na rekomendację (okres testowy)');
 grid on;
-exportgraphics(gcf, fullfile(folderWykresow, 'hybryda_porownanie.png'), 'Resolution', 200);
+zapisz_wykres(fullfile(folderWykresow, 'hybryda_porownanie.png'));
 
 roznica = abs(rekHybryda - rekBezAnfis);
 fprintf('Uklad hybrydowy a Mamdani bez ANFIS (okres testowy, %d dni):\n', numel(roznica));

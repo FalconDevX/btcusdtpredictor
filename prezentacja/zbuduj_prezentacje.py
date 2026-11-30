@@ -7,8 +7,8 @@ Uruchomienie z głównego folderu repozytorium:
 Wynik: prezentacja/Prezentacja_FIS_BTCUSDT.pptx
 Wymaga bibliotek python-pptx i Pillow.
 
-Skrypt bierze z szablonu rozmiar slajdu i motyw, a wszystkie slajdy rysuje od nowa
-w tym samym stylu (granatowy pasek, koralowy numer, białe karty na kremowym tle).
+Skrypt bierze z szablonu rozmiar slajdu, a wszystkie slajdy rysuje od nowa we własnym stylu:
+czarne tło, szeryfowe tytuły, złote akcenty, fiolet dla bloku ANFIS.
 Wykresy pochodzą z matlab/wykresy/ i prezentacja/grafiki/.
 
 Liczby na slajdach pochodzą z uruchomienia demo_mamdani i demo_anfis w MATLAB-ie.
@@ -22,7 +22,9 @@ from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
+from pptx.oxml.ns import qn
 from pptx.util import Inches, Pt
+from lxml import etree
 
 REPO = Path(__file__).resolve().parent.parent
 SZABLON = REPO / "requirements" / "Szablon_prezentacji_projekt_FIS_2026-2027.pptx"
@@ -30,23 +32,29 @@ WYNIK = REPO / "prezentacja" / "Prezentacja_FIS_BTCUSDT.pptx"
 WYKRESY = REPO / "matlab" / "wykresy"
 GRAFIKI = REPO / "prezentacja" / "grafiki"
 
-# Kolory z szablonu.
-GRANAT = RGBColor(0x18, 0x31, 0x43)
-KORAL = RGBColor(0xE8, 0x69, 0x5D)
-MORSKI = RGBColor(0x27, 0x89, 0x9E)
-ZIELEN = RGBColor(0x4F, 0x9A, 0x78)
-FIOLET = RGBColor(0x77, 0x5C, 0x99)
-KREM = RGBColor(0xFA, 0xF6, 0xED)
-BIALY = RGBColor(0xFF, 0xFF, 0xFF)
-SZARY = RGBColor(0x5B, 0x65, 0x70)
-JASNY = RGBColor(0xDC, 0xEF, 0xF4)
+# Styl: czarne tło, szeryfowe tytuły, złoto i fiolet (jak w podglądzie danych projektu).
+TLO = RGBColor(0x0B, 0x0B, 0x0C)
+KARTA = RGBColor(0x14, 0x14, 0x16)
+KRAWEDZ = RGBColor(0x2C, 0x2C, 0x31)
+NAGLOWEK_TABELI = RGBColor(0x1E, 0x1E, 0x22)
+JASNY_TEKST = RGBColor(0xEC, 0xEB, 0xE6)
+CICHY = RGBColor(0x9A, 0x98, 0x8F)
+ZLOTO = RGBColor(0xC9, 0xA2, 0x4D)
+FIOLET = RGBColor(0x9B, 0x8A, 0xF0)
 
-CZCIONKA = "Arial"
-STOPKA = "Projekt FIS  •  Inżynieria wiedzy i systemy ekspertowe"
+# Nazwy używane niżej przy slajdach. Wszystkie akcenty są złote, tylko blok ANFIS jest fioletowy.
+GRANAT = JASNY_TEKST
+SZARY = CICHY
+BIALY = KARTA
+KORAL = MORSKI = ZIELEN = ZLOTO
+
+CZCIONKA = "Inter"
+CZCIONKA_TYTULOW = "Instrument Serif"
+STOPKA = "Projekt FIS    Inżynieria wiedzy i systemy ekspertowe"
 
 
-def tekst(slajd, x, y, w, h, wiersze, rozmiar=16, kolor=GRANAT, gruby=False,
-          wyrownanie=PP_ALIGN.LEFT, odstep=8, srodek=False):
+def tekst(slajd, x, y, w, h, wiersze, rozmiar=16, kolor=JASNY_TEKST, gruby=False,
+          wyrownanie=PP_ALIGN.LEFT, odstep=8, srodek=False, czcionka=CZCIONKA):
     """Pole tekstowe. `wiersze` to napis albo lista; element listy może być krotką (napis, gruby)."""
     pole = slajd.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
     ramka = pole.text_frame
@@ -64,7 +72,7 @@ def tekst(slajd, x, y, w, h, wiersze, rozmiar=16, kolor=GRANAT, gruby=False,
         akapit.space_after = Pt(odstep)
         fragment = akapit.add_run()
         fragment.text = napis
-        fragment.font.name = CZCIONKA
+        fragment.font.name = czcionka
         fragment.font.size = Pt(rozmiar)
         fragment.font.bold = czy_gruby
         fragment.font.color.rgb = kolor
@@ -72,32 +80,30 @@ def tekst(slajd, x, y, w, h, wiersze, rozmiar=16, kolor=GRANAT, gruby=False,
 
 
 def prostokat(slajd, x, y, w, h, kolor, zaokraglony=False):
+    """Prostokąt. Zaokrąglony jest kartą: dostaje cienką krawędź, żeby odcinał się od tła."""
     ksztalt = MSO_SHAPE.ROUNDED_RECTANGLE if zaokraglony else MSO_SHAPE.RECTANGLE
     figura = slajd.shapes.add_shape(ksztalt, Inches(x), Inches(y), Inches(w), Inches(h))
     figura.fill.solid()
     figura.fill.fore_color.rgb = kolor
-    figura.line.fill.background()
     figura.shadow.inherit = False
     if zaokraglony:
-        figura.adjustments[0] = min(0.5, 0.12 / min(w, h))
+        figura.line.color.rgb = KRAWEDZ
+        figura.line.width = Pt(0.75)
+        figura.adjustments[0] = min(0.5, 0.14 / min(w, h))
+    else:
+        figura.line.fill.background()
     return figura
 
 
-def karta(slajd, x, y, w, h, naglowek=None, wiersze=None, rozmiar=16, kolor_naglowka=KORAL):
-    """Biała karta z opcjonalnym nagłówkiem i treścią."""
-    prostokat(slajd, x, y, w, h, BIALY, zaokraglony=True)
-    gora = y + 0.25
+def karta(slajd, x, y, w, h, naglowek=None, wiersze=None, rozmiar=16, kolor_naglowka=ZLOTO):
+    """Ciemna karta z opcjonalnym nagłówkiem i treścią."""
+    prostokat(slajd, x, y, w, h, KARTA, zaokraglony=True)
+    gora = y + 0.28
     if naglowek:
-        tekst(slajd, x + 0.3, gora, w - 0.6, 0.35, naglowek, rozmiar=12, kolor=kolor_naglowka, gruby=True)
+        tekst(slajd, x + 0.32, gora, w - 0.64, 0.35, naglowek, rozmiar=11, kolor=kolor_naglowka, gruby=True)
         gora += 0.5
     if wiersze:
-        tekst(slajd, x + 0.3, gora, w - 0.6, y + h - gora - 0.2, wiersze, rozmiar=rozmiar)
-
-
-def pigulka(slajd, x, y, w, napis, kolor=KORAL):
-    prostokat(slajd, x, y, w, 0.42, kolor, zaokraglony=True)
-    tekst(slajd, x, y, w, 0.42, napis, rozmiar=10, kolor=BIALY, gruby=True,
-          wyrownanie=PP_ALIGN.CENTER, odstep=0, srodek=True)
+        tekst(slajd, x + 0.32, gora, w - 0.64, y + h - gora - 0.2, wiersze, rozmiar=rozmiar)
 
 
 def obraz(slajd, plik, x, y, w, h):
@@ -114,6 +120,13 @@ def tabela(slajd, x, y, szerokosci, wiersze, rozmiar=13, wys_wiersza=0.5, do_pra
     figura = slajd.shapes.add_table(len(wiersze), len(szerokosci), Inches(x), Inches(y),
                                     Inches(sum(szerokosci)), Inches(wys_wiersza * len(wiersze)))
     siatka = figura.table
+    # Wyłączamy wbudowany styl tabeli (białe linie i paski); krawędzie rysujemy sami.
+    wlasciwosci = figura._element.graphic.graphicData.tbl.tblPr
+    wlasciwosci.set("firstRow", "0")
+    wlasciwosci.set("bandRow", "0")
+    identyfikator = wlasciwosci.find(qn("a:tableStyleId"))
+    if identyfikator is not None:
+        identyfikator.text = "{2D5ABB26-0587-4C30-8999-92F81FD0307C}"  # „Bez stylu, bez siatki”
     for k, szer in enumerate(szerokosci):
         siatka.columns[k].width = Inches(szer)
     for w, wiersz in enumerate(wiersze):
@@ -121,9 +134,9 @@ def tabela(slajd, x, y, szerokosci, wiersze, rozmiar=13, wys_wiersza=0.5, do_pra
         for k, napis in enumerate(wiersz):
             komorka = siatka.cell(w, k)
             komorka.fill.solid()
-            komorka.fill.fore_color.rgb = JASNY if w == 0 else BIALY
+            komorka.fill.fore_color.rgb = NAGLOWEK_TABELI if w == 0 else KARTA
             komorka.vertical_anchor = MSO_ANCHOR.MIDDLE
-            komorka.margin_left = komorka.margin_right = Inches(0.1)
+            komorka.margin_left = komorka.margin_right = Inches(0.12)
             akapit = komorka.text_frame.paragraphs[0]
             akapit.alignment = PP_ALIGN.RIGHT if k in do_prawej else PP_ALIGN.LEFT
             fragment = akapit.add_run()
@@ -131,8 +144,26 @@ def tabela(slajd, x, y, szerokosci, wiersze, rozmiar=13, wys_wiersza=0.5, do_pra
             fragment.font.name = CZCIONKA
             fragment.font.size = Pt(rozmiar)
             fragment.font.bold = w == 0 or k == 0
-            fragment.font.color.rgb = GRANAT
+            fragment.font.color.rgb = ZLOTO if w == 0 else JASNY_TEKST
+            dolna_krawedz(komorka)
     return figura
+
+
+def dolna_krawedz(komorka):
+    """Cienka linia pod komórką; pozostałe krawędzie są wyłączone."""
+    wlasciwosci = komorka._tc.get_or_add_tcPr()
+    for bok in ("a:lnL", "a:lnR", "a:lnT"):
+        linia = etree.SubElement(wlasciwosci, qn(bok), w="0")
+        etree.SubElement(linia, qn("a:noFill"))
+    linia = etree.SubElement(wlasciwosci, qn("a:lnB"), w="9525", cap="flat", cmpd="sng", algn="ctr")
+    wypelnienie = etree.SubElement(linia, qn("a:solidFill"))
+    etree.SubElement(wypelnienie, qn("a:srgbClr"), val="2C2C31")
+    etree.SubElement(linia, qn("a:prstDash"), val="solid")
+    # Schemat wymaga, żeby linie stały przed wypełnieniem komórki.
+    for element in list(wlasciwosci):
+        if element.tag == qn("a:solidFill"):
+            wlasciwosci.remove(element)
+            wlasciwosci.append(element)
 
 
 def nowy_slajd(prezentacja):
@@ -140,19 +171,17 @@ def nowy_slajd(prezentacja):
     for symbol in list(slajd.placeholders):
         symbol._element.getparent().remove(symbol._element)
     slajd.background.fill.solid()
-    slajd.background.fill.fore_color.rgb = KREM
+    slajd.background.fill.fore_color.rgb = TLO
     return slajd
 
 
-def slajd_tresci(prezentacja, numer, tytul, etykieta, kolor_etykiety=KORAL):
-    """Slajd w stylu szablonu: pasek z numerem i tytułem, pigułka z nazwą części, stopka."""
+def slajd_tresci(prezentacja, numer, tytul, etykieta, kolor_etykiety=ZLOTO):
+    """Slajd treści: złoty numer i nazwa części, pod nimi tytuł szeryfowy, na dole stopka."""
     slajd = nowy_slajd(prezentacja)
-    prostokat(slajd, 0, 0, 13.333, 0.78, GRANAT)
-    prostokat(slajd, 0, 0, 0.18, 0.78, KORAL)
-    tekst(slajd, 0.45, 0.12, 0.75, 0.55, f"{numer:02d}", rozmiar=18, kolor=KORAL, gruby=True, odstep=0, srodek=True)
-    tekst(slajd, 1.15, 0.12, 11.9, 0.55, tytul, rozmiar=21, kolor=BIALY, gruby=True, odstep=0, srodek=True)
-    pigulka(slajd, 0.65, 1.0, 0.25 + 0.105 * len(etykieta), etykieta, kolor_etykiety)
-    tekst(slajd, 0.55, 7.12, 12.1, 0.25, STOPKA, rozmiar=8, kolor=SZARY, wyrownanie=PP_ALIGN.RIGHT, odstep=0)
+    tekst(slajd, 0.65, 0.42, 0.6, 0.3, f"{numer:02d}", rozmiar=11, kolor=ZLOTO, gruby=True, odstep=0)
+    tekst(slajd, 1.1, 0.42, 8.0, 0.3, etykieta, rozmiar=11, kolor=CICHY, gruby=True, odstep=0)
+    tekst(slajd, 0.65, 0.72, 12.05, 0.8, tytul, rozmiar=32, kolor=JASNY_TEKST, odstep=0, czcionka=CZCIONKA_TYTULOW)
+    tekst(slajd, 0.55, 7.12, 12.1, 0.25, STOPKA, rozmiar=8, kolor=CICHY, wyrownanie=PP_ALIGN.RIGHT, odstep=0)
     return slajd
 
 
@@ -166,18 +195,17 @@ def zbuduj():
 
     # 1. Tytuł i zespół ------------------------------------------------------------
     s = nowy_slajd(prezentacja)
-    prostokat(s, 0, 0, 13.333, 2.6, GRANAT)
-    prostokat(s, 0, 0, 0.22, 2.6, KORAL)
-    tekst(s, 0.75, 0.45, 11.8, 1.3, "Hybrydowy system rozmyty ANFIS–Mamdani wspomagający decyzje inwestycyjne na rynku BTC/USDT",
-          rozmiar=30, kolor=BIALY, gruby=True, odstep=0)
-    tekst(s, 0.78, 1.95, 11.2, 0.4, "System wnioskowania rozmytego (FIS)", rozmiar=16, kolor=JASNY, odstep=0)
-    pigulka(s, 0.78, 3.05, 2.05, "ZESPÓŁ 3-OSOBOWY", MORSKI)
-    tekst(s, 0.78, 3.65, 5.3, 1.6, ["[Imię i nazwisko]", "[Imię i nazwisko]", "[Imię i nazwisko]"], rozmiar=18)
-    karta(s, 6.55, 3.05, 5.95, 2.6, "CEL SYSTEMU",
+    tekst(s, 0.75, 0.7, 6.0, 0.3, "PROJEKT FIS", rozmiar=12, kolor=ZLOTO, gruby=True, odstep=0)
+    tekst(s, 0.75, 1.15, 11.8, 2.3, "Hybrydowy system rozmyty ANFIS–Mamdani wspomagający decyzje inwestycyjne na rynku BTC/USDT",
+          rozmiar=42, kolor=JASNY_TEKST, odstep=0, czcionka=CZCIONKA_TYTULOW)
+    tekst(s, 0.78, 3.6, 11.2, 0.4, "System wnioskowania rozmytego (FIS)", rozmiar=16, kolor=CICHY, odstep=0)
+    tekst(s, 0.78, 4.45, 5.0, 0.3, "ZESPÓŁ", rozmiar=11, kolor=ZLOTO, gruby=True, odstep=0)
+    tekst(s, 0.78, 4.85, 5.3, 1.6, ["[Imię i nazwisko]", "[Imię i nazwisko]", "[Imię i nazwisko]"], rozmiar=18)
+    karta(s, 6.55, 4.3, 5.95, 2.3, "CEL SYSTEMU",
           ["Raz dziennie podpowiada inwestorowi, czy zwiększyć, utrzymać czy zmniejszyć pozycję w BTC.",
-           "Wynik: rekomendacja od −100 (sprzedaj) do +100 (kup)."], rozmiar=16)
-    tekst(s, 0.8, 6.75, 11.7, 0.35, "Inżynieria wiedzy i systemy ekspertowe  •  Projekt FIS  •  rok akademicki 2026/2027",
-          rozmiar=11, kolor=SZARY, odstep=0)
+           "Wynik: rekomendacja od −100 (sprzedaj) do +100 (kup)."], rozmiar=15)
+    tekst(s, 0.78, 6.95, 11.7, 0.3, "Inżynieria wiedzy i systemy ekspertowe    rok akademicki 2026/2027",
+          rozmiar=10, kolor=CICHY, odstep=0)
 
     # 2. Problem i zastosowanie -----------------------------------------------------
     s = slajd_tresci(prezentacja, 2, "Inwestor potrzebuje jednej czytelnej wskazówki dziennie", "PROBLEM I ZASTOSOWANIE")

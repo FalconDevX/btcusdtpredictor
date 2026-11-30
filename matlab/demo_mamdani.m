@@ -38,7 +38,6 @@ disp(tabelaScenariuszy);
 
 %% 3. Funkcje przynaleznosci
 figure('Name', 'Funkcje przynaleznosci', 'Position', [100 100 1100 700]);
-theme(gcf, 'light');   % jasne tlo, zeby wykres pasowal do slajdow
 zmienne = [fis.Inputs, fis.Outputs];
 typy = ["input", "input", "input", "output"];
 numery = [1 2 3 1];
@@ -50,21 +49,20 @@ for k = 1:4
     xlabel(sprintf('%s [%s]', zmienne(k).Name, jednostki(k)));
     ylabel('stopień przynależności');
 end
-exportgraphics(gcf, fullfile(folderWykresow, 'funkcje_przynaleznosci.png'), 'Resolution', 200);
+zapisz_wykres(fullfile(folderWykresow, 'funkcje_przynaleznosci.png'));
 
 %% 4. Powierzchnie wnioskowania
 % Kazda powierzchnia pokazuje rekomendacje dla dwoch wejsc; trzecie jest stale.
 pary = [1 2; 1 3; 2 3];
 stale = [50 0 3];  % RSI neutralny, trend boczny, zmiennosc srednia
 figure('Name', 'Powierzchnie wnioskowania', 'Position', [100 100 1500 450]);
-theme(gcf, 'light');   % jasne tlo, zeby wykres pasowal do slajdow
 for k = 1:3
     subplot(1, 3, k);
     opcje = gensurfOptions('InputIndex', pary(k, :), 'ReferenceInputs', stale);
     gensurf(fis, opcje);
     title(sprintf('%s i %s', fis.Inputs(pary(k, 1)).Name, fis.Inputs(pary(k, 2)).Name));
 end
-exportgraphics(gcf, fullfile(folderWykresow, 'powierzchnie.png'), 'Resolution', 200);
+zapisz_wykres(fullfile(folderWykresow, 'powierzchnie.png'));
 
 %% 5. Symulacja w czasie na danych historycznych
 T = policz_wskazniki();
@@ -79,7 +77,6 @@ T.rekomendacja = evalfis(fis, wejsciaHist);
 ostatnie = T(end - 364:end, :);  % ostatni rok
 
 figure('Name', 'Symulacja w czasie', 'Position', [100 100 1200 700]);
-theme(gcf, 'light');   % jasne tlo, zeby wykres pasowal do slajdow
 subplot(2, 1, 1);
 plot(ostatnie.data, ostatnie.zamkniecie, 'LineWidth', 1.2);
 ylabel('cena zamknięcia [USDT]');
@@ -95,7 +92,7 @@ ylabel('rekomendacja [-100 sprzedaj ... +100 kup]');
 xtickformat('MM.yyyy');
 title('Rekomendacja systemu Mamdani');
 grid on;
-exportgraphics(gcf, fullfile(folderWykresow, 'symulacja_w_czasie.png'), 'Resolution', 200);
+zapisz_wykres(fullfile(folderWykresow, 'symulacja_w_czasie.png'));
 
 %% 6. Podsumowanie symulacji
 fprintf('\nDane historyczne: %d dni (%s - %s).\n', height(T), string(T.data(1)), string(T.data(end)));
