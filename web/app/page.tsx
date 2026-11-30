@@ -33,7 +33,7 @@ export default function Strona() {
     <main className="mx-auto flex max-w-6xl flex-col gap-5 px-5 pb-24 pt-12">
       <header className="border-b border-kreska pb-7">
         <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-zloto">
-          Projekt FIS · podgląd danych
+          Projekt FIS
         </p>
         <h1 className="mt-3 font-display text-6xl leading-none tracking-tight">
           BTC<span className="px-1 text-cichy">/</span>USDT
