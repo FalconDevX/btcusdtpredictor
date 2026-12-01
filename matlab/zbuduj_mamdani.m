@@ -7,8 +7,8 @@ function fis = zbuduj_mamdani()
 %   To jest SZKIC. Parametry funkcji przynaleznosci i tabela regul sa
 %   propozycja wyjsciowa do sprawdzenia na danych i do dyskusji w zespole.
 %
-%   W ukladzie hybrydowym wejscie "zmiennosc" bedzie prognoza z bloku ANFIS.
-%   Dopoki go nie ma, podajemy tu dzisiejsza zmiennosc.
+%   W ukladzie hybrydowym wejscie "zmiennosc" to prognoza zakresu dnia na jutro z bloku ANFIS
+%   (rekomendacja_hybrydowa.m). Sam system Mamdani nie wie, skad pochodzi ta liczba.
 
     fis = mamfis( ...
         'Name', 'rekomendacja_btc', ...

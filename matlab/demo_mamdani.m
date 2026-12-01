@@ -1,5 +1,8 @@
 % DEMO_MAMDANI  Buduje system Mamdani, sprawdza go na scenariuszach i rysuje wykresy.
 %
+% Tu badamy sama baze wiedzy: wejscia scenariuszy i powierzchni podajemy recznie.
+% Caly uklad z prognoza ANFIS na wejsciu "zmiennosc" jest w demo_hybryda.
+%
 % Uruchomienie: otworz folder "matlab" w MATLAB-ie i wpisz  demo_mamdani
 % Wymaga Fuzzy Logic Toolbox.
 %
@@ -73,43 +76,8 @@ for k = 1:3
 end
 zapisz_wykres(fullfile(folderWykresow, 'powierzchnie.png'));
 
-%% 5. Symulacja w czasie na danych historycznych
-T = policz_wskazniki();
-
-% Wartosci spoza zakresu zmiennych sa przycinane do granic (np. trend +45% liczymy jak +30%).
-wejsciaHist = [ ...
-    min(max(T.rsi, 0), 100), ...
-    min(max(T.trend, -30), 30), ...
-    min(max(T.zmiennosc, 0), 15)];
-T.rekomendacja = evalfis(fis, wejsciaHist);
-
-ostatnie = T(end - 364:end, :);  % ostatni rok
-
-figure('Name', 'Symulacja w czasie', 'Position', [100 100 1200 700]);
-subplot(2, 1, 1);
-plot(ostatnie.data, ostatnie.zamkniecie, 'LineWidth', 1.2);
-ylabel('cena zamknięcia [USDT]');
-xtickformat('MM.yyyy');
-title('BTC/USDT, ostatni rok');
-grid on;
-
-subplot(2, 1, 2);
-area(ostatnie.data, ostatnie.rekomendacja);
-ylim([-100 100]);
-yline(0, '--');
-ylabel('rekomendacja [-100 sprzedaj ... +100 kup]');
-xtickformat('MM.yyyy');
-title('Rekomendacja systemu Mamdani');
-grid on;
-zapisz_wykres(fullfile(folderWykresow, 'symulacja_w_czasie.png'));
-
-%% 6. Podsumowanie symulacji
-fprintf('\nDane historyczne: %d dni (%s - %s).\n', height(T), string(T.data(1)), string(T.data(end)));
-fprintf('Udzial dni: kup %.0f%%, trzymaj %.0f%%, sprzedaj %.0f%%.\n', ...
-    mean(T.rekomendacja > 25) * 100, mean(abs(T.rekomendacja) <= 25) * 100, mean(T.rekomendacja < -25) * 100);
-fprintf('Wejscia poza zakresem (przyciete): trend %d dni, zmiennosc %d dni.\n', ...
-    sum(abs(T.trend) > 30), sum(T.zmiennosc > 15));
-fprintf('Wykresy zapisane w: %s\n', folderWykresow);
+fprintf('\nWykresy zapisane w: %s\n', folderWykresow);
+fprintf('Symulacja na danych historycznych jest w demo_hybryda (Mamdani dostaje tam prognoze z ANFIS).\n');
 
 function nazwa = nazwij(wartosc)
 % Zamienia liczbe na slowo. Progi +/-25 sa umowne i sluza tylko do czytania wynikow.

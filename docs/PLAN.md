@@ -26,6 +26,8 @@ Dwa bloki: ANFIS szacuje, jak nerwowy będzie rynek jutro, a Mamdani na tej pods
 3. Mamdani dostaje RSI, trend i przewidywaną zmienność z ANFIS. Zwraca rekomendację od −100 do +100.
 4. Inwestor odczytuje rekomendację i decyduje o pozycji.
 
+W kodzie oba bloki łączy funkcja `matlab/rekomendacja_hybrydowa.m`, a cały układ uruchamia `matlab/demo_hybryda.m`.
+
 | Blok | Wejścia | Wyjście | Skąd wiedza |
 | --- | --- | --- | --- |
 | ANFIS | zakres dnia dziś, średnia zakresu z 14 dni, wolumen względny | przewidywany zakres dnia na jutro (% ceny) | dane historyczne |
@@ -99,7 +101,8 @@ Kroki budowy:
 8. Policzyć RMSE na danych testowych i porównać z prognozami naiwnymi: „jutro tak jak dziś” (RMSE 2,19)
    i „jutro tak jak średnio przez 14 dni” (RMSE 1,98).
 9. Pokazać funkcje przynależności przed uczeniem i po nim oraz powierzchnię 3D.
-10. Podłączyć wyjście ANFIS jako trzecie wejście systemu Mamdani.
+10. Podłączyć wyjście ANFIS jako trzecie wejście systemu Mamdani. Zrobione 1 grudnia 2026: symulacja na historii
+    i rekomendacja na dziś liczą się w układzie hybrydowym (`demo_hybryda.m`).
 
 ## Analiza do pokazania (punkt 3.4 wytycznych)
 
@@ -122,6 +125,15 @@ Kroki budowy:
 - ANFIS: RMSE na teście 1,86 (prognozy naiwne 2,19 i 1,98; regresja liniowa 1,84).
 - Najlepsza epoka uczenia to pierwsza: dalsze uczenie nie poprawia modelu.
 - Prognoza ANFIS zmienia rekomendację średnio o 1,3 punktu, czyli prawie wcale.
+
+## Wyniki układu hybrydowego (1 grudnia 2026)
+
+Po strojeniu reguły (`docs/STROJENIE.md`) i podłączeniu ANFIS do Mamdaniego (`demo_hybryda.m`):
+
+- Cała historia (2476 dni): „kup” 21% dni, „trzymaj” 77%, „sprzedaj” 2%. Sam Mamdani z dzisiejszą zmiennością:
+  20%, 76%, 4%. W latach 2020–2024 ANFIS liczy prognozę na danych, na których się uczył.
+- Okres testowy (372 dni, ANFIS ich nie widział): układ hybrydowy 13% / 87% / 0%, sam Mamdani 11% / 88% / 1%.
+  Średnia różnica rekomendacji 1,5 punktu, różnica powyżej 20 punktów w 8 dniach, inna decyzja w 10 dniach.
 
 Wnioski do strojenia: sprawdzić inne ustawienia uczenia ANFIS i zawęzić zbiory zmiennej „zmienność”
 w systemie Mamdani, żeby prognoza miała realny wpływ na decyzję. Każdą próbę zapisać w `docs/STROJENIE.md`.
