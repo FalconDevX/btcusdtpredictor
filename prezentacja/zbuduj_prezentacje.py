@@ -11,7 +11,7 @@ Skrypt bierze z szablonu rozmiar slajdu, a wszystkie slajdy rysuje od nowa we w�
 czarne tło, szeryfowe tytuły, złote akcenty, fiolet dla bloku ANFIS.
 Wykresy pochodzą z matlab/wykresy/ i prezentacja/grafiki/.
 
-Liczby na slajdach pochodzą z uruchomienia demo_mamdani i demo_anfis w MATLAB-ie.
+Liczby na slajdach pochodzą z uruchomienia demo_mamdani, demo_anfis i demo_hybryda w MATLAB-ie.
 Po strojeniu systemu trzeba je tutaj poprawić i zbudować prezentację ponownie.
 """
 
@@ -325,12 +325,13 @@ def zbuduj():
         ("policz_wskazniki.py", True), "liczy wskaźniki ze świec dziennych",
         ("zbuduj_mamdani.m", True), "tworzy system Mamdani z tabeli relacji",
         ("zbuduj_anfis.m", True), "tworzy i uczy blok ANFIS",
-        ("demo_mamdani.m, demo_anfis.m", True), "scenariusze, wykresy, porównania",
+        ("demo_mamdani.m, demo_anfis.m, demo_hybryda.m", True), "scenariusze, uczenie ANFIS, cały układ",
     ], rozmiar=14)
     karta(s, 6.85, 1.7, 5.85, 5.1, "DEMO NA ŻYWO", [
         "1. Uruchamiamy demo_mamdani: tabela sześciu scenariuszy i wykresy.",
         "2. Otwieramy rekomendacja_btc.fis w Fuzzy Logic Designer i zmieniamy wejścia w podglądzie reguł.",
-        "3. Uruchamiamy demo_anfis: uczenie, błąd prognozy, porównanie z wersją bez ANFIS.",
+        "3. Uruchamiamy demo_anfis: uczenie i błąd prognozy.",
+        "4. Uruchamiamy demo_hybryda: rekomendacja układu ANFIS + Mamdani na dziś.",
         "Kod i dane: github.com/FalconDevX/btcusdtpredictor",
     ], rozmiar=16, kolor_naglowka=MORSKI)
 
@@ -360,11 +361,11 @@ def zbuduj():
     ], rozmiar=12, kolor=SZARY, odstep=4)
 
     # 10. Symulacja w czasie --------------------------------------------------------------
-    s = slajd_tresci(prezentacja, 10, "Na historii system najczęściej każe trzymać: 69% dni", "SYMULACJA W CZASIE", MORSKI)
+    s = slajd_tresci(prezentacja, 10, "ANFIS + Mamdani najczęściej każe trzymać: 77% dni", "SYMULACJA W CZASIE", MORSKI)
     prostokat(s, 0.65, 1.7, 8.4, 5.1, BIALY, zaokraglony=True)
     obraz(s, WYKRESY / "symulacja_w_czasie.png", 0.8, 1.85, 8.1, 4.8)
     karta(s, 9.35, 1.7, 3.35, 5.1, "CO WIDAĆ", [
-        "2476 dni historii: kup 16%, trzymaj 69%, sprzedaj 15%.",
+        "2476 dni, Mamdani z prognozą ANFIS: kup 21%, trzymaj 77%, sprzedaj 2%.",
         "Rekomendacja schodzi poniżej zera w spadkach i wraca powyżej, gdy trend się odwraca.",
         "System reaguje z opóźnieniem, bo trend liczymy ze średniej z 50 dni.",
     ], rozmiar=15, kolor_naglowka=MORSKI)
