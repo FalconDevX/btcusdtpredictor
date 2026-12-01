@@ -319,10 +319,10 @@ def zbuduj():
     ], rozmiar=13, odstep=5)
 
     # 7. Implementacja i demo -----------------------------------------------------------
-    s = slajd_tresci(prezentacja, 7, "Całość uruchamiają dwa skrypty w MATLAB-ie", "IMPLEMENTACJA I DEMO", MORSKI)
+    s = slajd_tresci(prezentacja, 7, "Python liczy wskaźniki, MATLAB buduje i uczy system", "IMPLEMENTACJA I DEMO", MORSKI)
     karta(s, 0.65, 1.7, 5.85, 5.1, "ŚRODOWISKO I PLIKI", [
-        "MATLAB R2026b z dodatkiem Fuzzy Logic Toolbox.",
-        ("policz_wskazniki.m", True), "liczy wskaźniki ze świec dziennych",
+        "Python 3 (bez dodatkowych bibliotek) oraz MATLAB R2026b z Fuzzy Logic Toolbox.",
+        ("policz_wskazniki.py", True), "liczy wskaźniki ze świec dziennych",
         ("zbuduj_mamdani.m", True), "tworzy system Mamdani z tabeli relacji",
         ("zbuduj_anfis.m", True), "tworzy i uczy blok ANFIS",
         ("demo_mamdani.m, demo_anfis.m", True), "scenariusze, wykresy, porównania",

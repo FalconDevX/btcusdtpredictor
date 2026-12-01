@@ -41,7 +41,10 @@ rozmyty system wspomagania decyzji dla BTC/USDT, zbudowany jako hybryda ANFIS + 
   pomocnicze, nie część systemu rozmytego. Zanim zmienisz tam kod, przeczytaj `web/AGENTS.md`:
   ta wersja Next.js różni się od starszych.
 
-- `matlab/` — system rozmyty. Zespół wybrał MATLAB z Fuzzy Logic Toolbox. Szczegóły niżej.
+- `python/` — `policz_wskazniki.py` liczy wskaźniki ze świec i zapisuje `data/wskazniki_1d.csv`.
+  Tylko biblioteka standardowa Pythona.
+- `matlab/` — system rozmyty: Mamdani, uczenie ANFIS i wykresy w MATLAB-ie z Fuzzy Logic Toolbox.
+  Wskaźniki wczytuje z pliku policzonego w Pythonie. Szczegóły niżej.
 
 - `prezentacja/` — prezentacja na szablonie prowadzącej. `zbuduj_prezentacje.py` tworzy plik
   `Prezentacja_FIS_BTCUSDT.pptx` (13 slajdów), a `generuj_grafiki.py` rysuje schemat architektury,
@@ -55,7 +58,7 @@ Cały kod systemu rozmytego leży w jednym folderze `matlab/`, żeby dało się 
 
 | Plik | Co robi |
 | --- | --- |
-| `policz_wskazniki.m` | Wczytuje `data/btcusdt_1d.csv` i liczy RSI, trend, zmienność i wolumen względny. |
+| `policz_wskazniki.m` | Wczytuje `data/wskazniki_1d.csv` (RSI, trend, zmienność, zakres dnia, wolumen względny), policzony przez `python/policz_wskazniki.py`. |
 | `zbuduj_mamdani.m` | Tworzy system Mamdani: 3 wejścia, 1 wyjście, 27 reguł zapisanych jako tabela relacji. |
 | `demo_mamdani.m` | Buduje system, liczy scenariusze, rysuje funkcje przynależności, powierzchnie i symulację w czasie. |
 | `przygotuj_dane_anfis.m` | Buduje tabelę uczącą (3 wejścia, cel = jutrzejszy zakres dnia) i dzieli ją chronologicznie 70/15/15. |
@@ -89,7 +92,8 @@ Zasady dla tego folderu:
 - Każdą zmianę zbiorów lub reguł zapisz w `docs/STROJENIE.md` i uruchom ponownie `demo_mamdani`,
   żeby sprawdzić, czy scenariusze nadal dają oczekiwany wynik.
 - Pisz prosty kod: pętle i jawne wzory zamiast skrótów, których nie da się wytłumaczyć na obronie.
-- Kolejność uruchamiania: najpierw `demo_mamdani`, potem `demo_anfis` (ten drugi sam buduje też Mamdani
+- Kolejność uruchamiania: po zmianie świec lub wzorów wskaźników najpierw `python python/policz_wskazniki.py`
+  z głównego folderu repo, potem `demo_mamdani`, na końcu `demo_anfis` (ten drugi sam buduje też Mamdani
   i porównuje rekomendacje z prognozą ANFIS i bez niej).
 - Podział danych jest chronologiczny. Nie zmieniaj go na losowy: model uczyłby się wtedy na przyszłości.
 

@@ -24,7 +24,11 @@ Odświeżenie danych (wymaga Node 18 lub nowszego):
 
 ```
 node data/pobierz_swiece.mjs
+python python/policz_wskazniki.py
 ```
+
+- `data/wskazniki_1d.csv` — wskaźniki policzone ze świec przez `python/policz_wskazniki.py`
+  (od 19 lutego 2020, bo średnia z 50 dni potrzebuje pełnego okna).
 
 ## Podgląd danych
 
@@ -45,11 +49,19 @@ trzeba uruchomić skrypt pobierający i wypchnąć nowy plik.
 
 ## Uruchomienie systemu rozmytego
 
-Wymagany jest MATLAB z dodatkiem Fuzzy Logic Toolbox (projekt powstaje w wersji R2026b).
+Potrzebne są dwa narzędzia:
 
-1. Otwórz w MATLAB-ie folder `matlab/`.
-2. Wpisz w oknie poleceń `demo_mamdani`.
-3. Wpisz `demo_anfis`.
+- Python 3 (wystarczy biblioteka standardowa) liczy wskaźniki ze świec,
+- MATLAB z dodatkiem Fuzzy Logic Toolbox (projekt powstaje w wersji R2026b) buduje system Mamdani,
+  uczy ANFIS i rysuje wykresy.
+
+1. Z głównego folderu repo uruchom `python python/policz_wskazniki.py`. Skrypt czyta
+   `data/btcusdt_1d.csv` i zapisuje RSI, trend, zmienność, zakres dnia i wolumen względny do
+   `data/wskazniki_1d.csv`. Gotowy plik jest w repo, więc ten krok jest potrzebny dopiero po
+   pobraniu nowych świec.
+2. Otwórz w MATLAB-ie folder `matlab/`.
+3. Wpisz w oknie poleceń `demo_mamdani`.
+4. Wpisz `demo_anfis`.
 
 Skrypt buduje system Mamdani, wypisuje tabelę scenariuszy, rysuje funkcje przynależności, powierzchnie
 wnioskowania i symulację na danych historycznych. Wykresy zapisuje w `matlab/wykresy/`, a sam system

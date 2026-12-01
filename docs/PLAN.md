@@ -21,7 +21,7 @@ to regresja, a wyuczony ANFIS ma liniowe konkluzje trudne do obrony „na logik�
 
 Dwa bloki: ANFIS szacuje, jak nerwowy będzie rynek jutro, a Mamdani na tej podstawie wydaje rekomendację.
 
-1. Ze świec dziennych liczymy wskaźniki: RSI, trend, zmienność i wolumen względny.
+1. Ze świec dziennych liczymy wskaźniki: RSI, trend, zmienność i wolumen względny (skrypt w Pythonie).
 2. ANFIS dostaje dzisiejszy zakres dnia, średnią zakresu z 14 dni (ATR) i wolumen względny. Zwraca przewidywany zakres dnia na jutro w % ceny.
 3. Mamdani dostaje RSI, trend i przewidywaną zmienność z ANFIS. Zwraca rekomendację od −100 do +100.
 4. Inwestor odczytuje rekomendację i decyduje o pozycji.
@@ -128,7 +128,10 @@ w systemie Mamdani, żeby prognoza miała realny wpływ na decyzję. Każdą pr�
 
 ## Otwarte decyzje zespołu
 
-- [x] Narzędzie: MATLAB z Fuzzy Logic Toolbox (kod w `matlab/`).
+- [x] Narzędzie: Python liczy wskaźniki ze świec (`python/policz_wskazniki.py`, zapisuje
+      `data/wskazniki_1d.csv`), a MATLAB z Fuzzy Logic Toolbox buduje system Mamdani, uczy ANFIS
+      i rysuje wykresy (kod w `matlab/`). Decyzja z 1 grudnia 2026; wcześniej wszystko było w MATLAB-ie.
+      Wytyczne (3.3) pozwalają na MATLAB lub wybrany język, więc podział na dwa narzędzia jest dozwolony.
 - [ ] Zakres zmiennej „trend”: w danych wychodzi poza ±30% w 110 z 2476 dni (skrajnie od −48% do +75%).
       Zostawić przycinanie do ±30% czy poszerzyć zakres?
 - [ ] Potwierdzić u prowadzącej, że układ z dwoma blokami (ANFIS + Mamdani) jest w porządku.
