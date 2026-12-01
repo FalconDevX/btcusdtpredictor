@@ -74,6 +74,8 @@ Stan na 1 grudnia 2026 (wszystkie skrypty uruchomione w MATLAB-ie R2026b z Fuzzy
 - **Mamdani:** wszystkie 6 scenariuszy z `demo_mamdani` daje oczekiwany odczyt.
 - **Układ hybrydowy** (`demo_hybryda`, od 1 grudnia 2026 to główny przebieg): Mamdani dostaje prognozę
   zmienności z ANFIS. Na całej historii „kup” 21% dni, „trzymaj” 77%, „sprzedaj” 2% (sam Mamdani: 20/76/4).
+- **Rady systemu się nie opłacają:** na okresie testowym słuchanie układu daje 62,1 ze 100, a „kup i trzymaj”
+  70,1 (`demo_hybryda`, sekcja 6, wykres `ocena_strategii.png`). Prezentacja mówi o tym wprost.
 - **ANFIS:** błąd RMSE na danych testowych 1,86 punktu procentowego. To lepiej niż prognozy naiwne
   („jutro = dziś” 2,19; „jutro = średnia z 14 dni” 1,98), ale minimalnie gorzej niż zwykła regresja
   liniowa (1,84).

@@ -87,6 +87,51 @@ fprintf('  dni z roznica powyzej 20 punktow: %d\n', sum(roznica > 20));
 fprintf('  dni z inna decyzja (kup/trzymaj/sprzedaj): %d\n', ...
     sum(decyzja(T.rekomendacja(test)) ~= decyzja(T.rekomendacjaBezAnfis(test))));
 
+%% 6. Czy rekomendacje sie oplacaja (okres testowy)
+% Prosta zasada: po "kup" wchodzimy w BTC, po "sprzedaj" wychodzimy do gotowki,
+% przy "trzymaj" nic nie zmieniamy. Decyzja z wieczoru dnia d dziala od zamkniecia d
+% do zamkniecia d+1. Start: 100, bez prowizji. Porownujemy z "kup na poczatku i trzymaj".
+dniTestu = find(test);
+wartoscHybryda = portfel(decyzja(T.rekomendacja), T.zamkniecie, dniTestu);
+wartoscBezAnfis = portfel(decyzja(T.rekomendacjaBezAnfis), T.zamkniecie, dniTestu);
+wartoscKupITrzymaj = T.zamkniecie(dniTestu) / T.zamkniecie(dniTestu(1)) * 100;
+
+fprintf('\nCzy rekomendacje sie oplacaja (okres testowy, start 100, bez prowizji):\n');
+fprintf('  sluchanie ukladu hybrydowego: %.1f\n', wartoscHybryda(end));
+fprintf('  sluchanie samego Mamdaniego:  %.1f\n', wartoscBezAnfis(end));
+fprintf('  kup na poczatku i trzymaj:    %.1f\n', wartoscKupITrzymaj(end));
+
+% Srednia zmiana ceny w 30 dni po wieczorze z danym sygnalem ukladu hybrydowego.
+HORYZONT = 30;
+nazwySygnalow = {'kup', 'trzymaj', 'sprzedaj'};
+wartosciSygnalow = [1 0 -1];
+zmiany = nan(numel(T.zamkniecie), 1);
+for d = 1:numel(T.zamkniecie) - HORYZONT
+    zmiany(d) = (T.zamkniecie(d + HORYZONT) / T.zamkniecie(d) - 1) * 100;
+end
+sygnal = decyzja(T.rekomendacja);
+for k = 1:3
+    ktore = test & sygnal == wartosciSygnalow(k) & ~isnan(zmiany);
+    if sum(ktore) == 0
+        fprintf('  po "%s": brak sygnalow w okresie testowym\n', nazwySygnalow{k});
+    else
+        fprintf('  po "%s": srednio %.1f%% w %d dni (%d sygnalow)\n', nazwySygnalow{k}, mean(zmiany(ktore)), HORYZONT, sum(ktore));
+    end
+end
+ktore = test & ~isnan(zmiany);
+fprintf('  wszystkie dni: srednio %.1f%% w %d dni\n', mean(zmiany(ktore)), HORYZONT);
+
+figure('Name', 'Ocena strategii', 'Position', [100 100 1200 500]);
+plot(T.data(dniTestu), wartoscKupITrzymaj, '--', 'LineWidth', 1.5); hold on;
+plot(T.data(dniTestu), wartoscBezAnfis, 'LineWidth', 1.8);
+plot(T.data(dniTestu), wartoscHybryda, 'LineWidth', 1.8);
+ylabel('wartość portfela (start = 100)');
+legend('kup na początku i trzymaj', 'sam Mamdani', 'układ hybrydowy', 'Location', 'best');
+xtickformat('MM.yyyy');
+title('Ile zostaje ze 100 przy słuchaniu systemu (okres testowy, bez prowizji)');
+grid on;
+zapisz_wykres(fullfile(folderWykresow, 'ocena_strategii.png'));
+
 ost = T(end, :);
 fprintf('\nRekomendacja z ostatniego dnia w danych (%s):\n', string(ost.data));
 fprintf('  RSI %.1f, trend %.1f%%, prognoza zmiennosci ANFIS %.2f%% (dzisiejsza srednia z 14 dni %.2f%%)\n', ...
@@ -97,6 +142,23 @@ fprintf('Wykresy zapisane w: %s\n', folderWykresow);
 function u = udzialy(r)
 % Udzial dni z decyzja kup, trzymaj i sprzedaj, w procentach.
     u = [mean(r > 25), mean(abs(r) <= 25), mean(r < -25)] * 100;
+end
+
+function wartosc = portfel(sygnal, cena, dni)
+% Wartosc portfela przy zasadzie: kup = wejdz w BTC, sprzedaj = wyjdz, trzymaj = bez zmian.
+    wartosc = zeros(numel(dni), 1);
+    wartosc(1) = 100;
+    wRynku = 0;
+    for k = 1:numel(dni) - 1
+        d = dni(k);
+        if sygnal(d) == 1
+            wRynku = 1;
+        elseif sygnal(d) == -1
+            wRynku = 0;
+        end
+        zmianaCeny = cena(d + 1) / cena(d) - 1;
+        wartosc(k + 1) = wartosc(k) * (1 + wRynku * zmianaCeny);
+    end
 end
 
 function d = decyzja(r)

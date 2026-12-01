@@ -73,8 +73,9 @@ i zapisuje wyuczony system do `matlab/zmiennosc_anfis.fis`.
 
 `demo_hybryda` uruchamia cały system: dla każdego dnia ANFIS przewiduje zmienność na jutro, a Mamdani
 dostaje tę prognozę razem z RSI i trendem i zwraca rekomendację (funkcja `rekomendacja_hybrydowa.m`).
-Skrypt rysuje symulację na danych historycznych, porównuje układ z samym Mamdanim na okresie testowym
-i wypisuje rekomendację dla ostatniego dnia w danych. Potrzebuje pliku `zmiennosc_anfis.fis`, więc
+Skrypt rysuje symulację na danych historycznych, porównuje układ z samym Mamdanim na okresie testowym,
+sprawdza, czy słuchanie rekomendacji opłaciłoby się w porównaniu z „kup i trzymaj”, i wypisuje rekomendację
+dla ostatniego dnia w danych. Potrzebuje pliku `zmiennosc_anfis.fis`, więc
 uruchamia się go po `demo_anfis`.
 
 Wszystkie wykresy trafiają do `matlab/wykresy/`. Dodatkowo `rysuj_dzwony` rysuje zbiory rozmyte ANFIS
