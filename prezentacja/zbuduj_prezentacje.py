@@ -262,7 +262,7 @@ def zbuduj():
         "• Wiedza analityków jest opisowa: „rynek wyprzedany”, „trend silny”, „zmienność wysoka”.",
         "• Granice tych pojęć są płynne: RSI 69 i RSI 71 to prawie ta sama sytuacja.",
         "• Reguły da się przeczytać i uzasadnić, więc inwestor wie, skąd wzięła się rekomendacja.",
-        "• Wynik zmienia się płynnie razem z rynkiem, bez skoków na progach.",
+        "• Zamiast skoku na jednym progu jest przejście: wynik zmienia się na pewnym odcinku wartości.",
     ], rozmiar=17, kolor_naglowka=MORSKI)
 
     # 3. Wejścia i wyjścia -----------------------------------------------------------
@@ -352,11 +352,11 @@ def zbuduj():
     ], rozmiar=12, kolor=SZARY, odstep=4)
 
     # 9. Trendy i powierzchnie -----------------------------------------------------------
-    s = slajd_tresci(prezentacja, 9, "Powierzchnie pokazują płynne przejścia między decyzjami", "ANALIZA TRENDÓW", FIOLET)
+    s = slajd_tresci(prezentacja, 9, "Płaskie strefy decyzji i strome przejścia między nimi", "ANALIZA TRENDÓW", FIOLET)
     prostokat(s, 0.65, 1.7, 12.05, 4.25, BIALY, zaokraglony=True)
     obraz(s, WYKRESY / "powierzchnie.png", 0.8, 1.8, 11.75, 4.05)
     tekst(s, 0.65, 6.1, 12.05, 0.9, [
-        "Rekomendacja rośnie z trendem i spada, gdy RSI wchodzi w strefę wykupienia. Przy wysokiej zmienności wyższe poziomy „kup” znikają.",
+        "Płasko tam, gdzie działa jedna reguła, stromo tam, gdzie zbiory na siebie nachodzą (do 13 punktów na 1% zakresu wejścia). Rekomendacja rośnie z trendem, spada przy wykupionym RSI.",
         "Trzecie wejście jest na każdym wykresie stałe: RSI 50, trend 0%, zmienność 3%.",
     ], rozmiar=12, kolor=SZARY, odstep=4)
 
@@ -366,7 +366,7 @@ def zbuduj():
     obraz(s, WYKRESY / "symulacja_w_czasie.png", 0.8, 1.85, 8.1, 4.8)
     karta(s, 9.35, 1.7, 3.35, 5.1, "CO WIDAĆ", [
         "2476 dni, Mamdani z prognozą ANFIS: kup 21%, trzymaj 77%, sprzedaj 2%.",
-        "Rekomendacja schodzi poniżej zera w spadkach i wraca powyżej, gdy trend się odwraca.",
+        "W ostatnim roku przy spadkach system każe trzymać, a nie sprzedawać: ani jednego „sprzedaj”.",
         "System reaguje z opóźnieniem, bo trend liczymy ze średniej z 50 dni.",
     ], rozmiar=15, kolor_naglowka=MORSKI)
 
@@ -406,7 +406,7 @@ def zbuduj():
     s = slajd_tresci(prezentacja, 13, "Uzasadnialne reguły dają czytelną rekomendację", "WNIOSKI I PODZIAŁ PRACY", ZIELEN)
     karta(s, 0.65, 1.7, 5.85, 5.1, "NAJWAŻNIEJSZY WNIOSEK", [
         "Cel został osiągnięty: system zamienia trzy liczby na jedną rekomendację, a każdą decyzję da się wytłumaczyć regułą.",
-        "Uczenie z danych pomaga tylko tam, gdzie dane coś niosą: zmienność da się przewidzieć lepiej niż naiwnie, kierunku ceny nie próbujemy przewidywać.",
+        "ANFIS przewiduje zmienność lepiej niż prognozy naiwne, ale rady systemu nie dały przewagi nad trzymaniem BTC (62 wobec 70 ze 100 w roku testowym).",
         "Odbiorca: inwestor indywidualny. System jest wsparciem decyzji, a nie poradą inwestycyjną.",
     ], rozmiar=16, kolor_naglowka=ZIELEN)
     karta(s, 6.85, 1.7, 5.85, 5.1, "PODZIAŁ PRACY", [
