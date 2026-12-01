@@ -83,6 +83,8 @@ python prezentacja/zbuduj_prezentacje.py
 
 `python prezentacja/generuj_wzory.py` rysuje wzory wskaźników z ułamkami (`prezentacja/grafiki/wzory/`)
 czcionką Montserrat, której plik leży w `prezentacja/fonty/` (licencja SIL OFL).
+`python prezentacja/generuj_przyklady_wskaznikow.py` rysuje po jednym wykresie na wskaźnik z przykładem
+jego działania na prawdziwych danych (`prezentacja/grafiki/wskazniki/`).
 
 ## Zastrzeżenie
 
