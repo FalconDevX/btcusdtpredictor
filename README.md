@@ -62,14 +62,23 @@ Potrzebne są dwa narzędzia:
 2. Otwórz w MATLAB-ie folder `matlab/`.
 3. Wpisz w oknie poleceń `demo_mamdani`.
 4. Wpisz `demo_anfis`.
+5. Wpisz `demo_hybryda`.
 
-Skrypt buduje system Mamdani, wypisuje tabelę scenariuszy, rysuje funkcje przynależności, powierzchnie
-wnioskowania i symulację na danych historycznych. Wykresy zapisuje w `matlab/wykresy/`, a sam system
-w pliku `matlab/rekomendacja_btc.fis`, który można otworzyć w aplikacji Fuzzy Logic Designer.
+`demo_mamdani` buduje system Mamdani, wypisuje tabelę scenariuszy i rysuje funkcje przynależności oraz
+powierzchnie wnioskowania. System zapisuje w pliku `matlab/rekomendacja_btc.fis`, który można otworzyć
+w aplikacji Fuzzy Logic Designer.
 
-Drugi skrypt uczy blok ANFIS (prognoza jutrzejszej zmienności), porównuje go z prognozami naiwnymi
-i pokazuje, jak jego prognoza zmienia rekomendacje systemu Mamdani. Oba skrypty działają, ale system
-nie był jeszcze strojony.
+`demo_anfis` uczy blok ANFIS (prognoza jutrzejszej zmienności), porównuje go z prognozami naiwnymi
+i zapisuje wyuczony system do `matlab/zmiennosc_anfis.fis`.
+
+`demo_hybryda` uruchamia cały system: dla każdego dnia ANFIS przewiduje zmienność na jutro, a Mamdani
+dostaje tę prognozę razem z RSI i trendem i zwraca rekomendację (funkcja `rekomendacja_hybrydowa.m`).
+Skrypt rysuje symulację na danych historycznych, porównuje układ z samym Mamdanim na okresie testowym
+i wypisuje rekomendację dla ostatniego dnia w danych. Potrzebuje pliku `zmiennosc_anfis.fis`, więc
+uruchamia się go po `demo_anfis`.
+
+Wszystkie wykresy trafiają do `matlab/wykresy/`. Dodatkowo `rysuj_dzwony` rysuje zbiory rozmyte ANFIS
+(krzywe Gaussa) z odczytem przynależności dla ostatniego dnia danych testowych.
 
 ## Prezentacja
 

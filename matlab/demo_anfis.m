@@ -1,4 +1,7 @@
-% DEMO_ANFIS  Uczy blok ANFIS, ocenia go i laczy z systemem Mamdani.
+% DEMO_ANFIS  Uczy blok ANFIS i ocenia go na danych testowych.
+%
+% Wyuczony system zapisuje do zmiennosc_anfis.fis. Z niego korzysta demo_hybryda,
+% ktore laczy ANFIS z systemem Mamdani.
 %
 % Uruchomienie: otworz folder "matlab" w MATLAB-ie i wpisz  demo_anfis
 % Wymaga Fuzzy Logic Toolbox.
@@ -88,39 +91,5 @@ xlabel(D.opisyWejsc{1}); ylabel(D.opisyWejsc{2}); zlabel('prognoza zakresu jutro
 title('Prognoza w zależności od zakresu dziś i średniej z 14 dni');
 zapisz_wykres(fullfile(folderWykresow, 'anfis_powierzchnia.png'));
 
-%% 6. Uklad hybrydowy: prognoza ANFIS jako wejscie "zmiennosc" systemu Mamdani
-% Porownujemy dwie wersje na okresie testowym:
-%   A. Mamdani dostaje dzisiejsza srednia zmiennosc (bez ANFIS),
-%   B. Mamdani dostaje prognoze ANFIS na jutro (uklad hybrydowy).
-mamdani = zbuduj_mamdani();
-T = policz_wskazniki();
-
-% Dane testowe opisuja PROGNOZE na dzien d, zrobiona wieczorem dnia d-1.
-% RSI i trend bierzemy wiec z dnia d-1, czyli z tego samego wieczoru.
-[~, wiersz] = ismember(D.datyTestowe, T.data);
-dzienDecyzji = wiersz - 1;
-
-przytnij = @(x, dol, gora) min(max(x, dol), gora);
-rsi = przytnij(T.rsi(dzienDecyzji), 0, 100);
-trend = przytnij(T.trend(dzienDecyzji), -30, 30);
-
-rekBezAnfis = evalfis(mamdani, [rsi, trend, przytnij(T.zmiennosc(dzienDecyzji), 0, 15)]);
-rekHybryda = evalfis(mamdani, [rsi, trend, przytnij(prognoza, 0, 15)]);
-
-figure('Name', 'Porownanie rekomendacji', 'Position', [100 100 1200 450]);
-plot(D.datyTestowe, rekBezAnfis, 'LineWidth', 1.2); hold on;
-plot(D.datyTestowe, rekHybryda, 'LineWidth', 1.2);
-yline(0, '--');
-ylim([-100 100]);
-ylabel('rekomendacja [-100 sprzedaj ... +100 kup]');
-legend('Mamdani bez ANFIS', 'układ hybrydowy', 'Location', 'best');
-xtickformat('MM.yyyy');
-title('Wpływ prognozy ANFIS na rekomendację (okres testowy)');
-grid on;
-zapisz_wykres(fullfile(folderWykresow, 'hybryda_porownanie.png'));
-
-roznica = abs(rekHybryda - rekBezAnfis);
-fprintf('Uklad hybrydowy a Mamdani bez ANFIS (okres testowy, %d dni):\n', numel(roznica));
-fprintf('  srednia roznica rekomendacji: %.1f punktu\n', mean(roznica));
-fprintf('  dni z roznica powyzej 20 punktow: %d\n', sum(roznica > 20));
 fprintf('Wykresy zapisane w: %s\n', folderWykresow);
+fprintf('Polaczenie z systemem Mamdani: uruchom demo_hybryda.\n');
