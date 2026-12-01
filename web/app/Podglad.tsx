@@ -843,11 +843,9 @@ function Przeglad({
 export default function Podglad({
   swiece,
   kontrole,
-  dniOpoznienia,
 }: {
   swiece: Swieca[];
   kontrole: Kontrola[];
-  dniOpoznienia: number;
 }) {
   const ostatni = swiece.length - 1;
   const [zakres, ustawZakres] = useState<[number, number]>([0, ostatni]);
@@ -980,15 +978,6 @@ export default function Podglad({
 
   return (
     <>
-      {dniOpoznienia > 0 && (
-        <p
-          role="status"
-          className="rounded-2xl border border-zle/40 bg-pow px-5 py-3 text-sm text-zle"
-        >
-          ⚠ The file is missing the last {dniOpoznienia} days. Refresh the data:{" "}
-          <code>node data/pobierz_swiece.mjs</code>
-        </p>
-      )}
       <section
         className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3"
         aria-label="Range selection"

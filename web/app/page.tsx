@@ -23,7 +23,7 @@ async function Dane() {
         Daily candles from Binance · file{" "}
         <code className="font-mono text-[12px] text-tekst">{wynik.plik}</code> · downloaded {wynik.zmodyfikowano}
       </p>
-      <Podglad swiece={wynik.swiece} kontrole={wynik.kontrole} dniOpoznienia={wynik.dniOpoznienia} />
+      <Podglad swiece={wynik.swiece} kontrole={wynik.kontrole} />
     </>
   );
 }

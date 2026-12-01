@@ -27,7 +27,6 @@ export type WynikWczytania =
       zmodyfikowano: string;
       swiece: Swieca[];
       kontrole: Kontrola[];
-      dniOpoznienia: number;
     };
 
 const DZIEN_MS = 24 * 60 * 60 * 1000;
@@ -86,17 +85,12 @@ export function wczytajSwiece(): WynikWczytania {
     { nazwa: "Zero volume", opis: "A day without trading means an exchange outage.", znalezione: zerowyWolumen },
   ];
 
-  // Ostatnia pełna świeca to wczorajsza (dzisiejsza jeszcze się nie zamknęła).
-  const dzis = Math.floor(Date.now() / DZIEN_MS) * DZIEN_MS;
-  const ostatnia = Date.parse(swiece[swiece.length - 1].d);
-  const dniOpoznienia = Math.max(0, Math.round((dzis - DZIEN_MS - ostatnia) / DZIEN_MS));
-
+  // Dane są zamrożone na zakresie użytym w projekcie, więc nie sprawdzamy, czy brakuje najnowszych dni.
   return {
     ok: true,
     plik,
     zmodyfikowano: statSync(PLIK).mtime.toISOString().slice(0, 10),
     swiece,
     kontrole,
-    dniOpoznienia,
   };
 }
