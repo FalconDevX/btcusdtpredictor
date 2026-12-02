@@ -21,22 +21,38 @@ test = T.data >= D.datyTestowe(1) - days(1) & T.data <= D.datyTestowe(end) - day
 
 ostatnie = T(end - 364:end, :);
 
+ZLOTY = [201 162 77] / 255;
+FIOLETOWY = [155 138 240] / 255;
+dniKup = ostatnie.rekomendacja > 25;
+dniSprzedaj = ostatnie.rekomendacja < -25;
+zakresDat = [ostatnie.data(1) ostatnie.data(end)];
+
 figure('Name', 'Symulacja w czasie', 'Position', [100 100 1200 700]);
-subplot(2, 1, 1);
-plot(ostatnie.data, ostatnie.zamkniecie, 'LineWidth', 1.2);
+gora = subplot(2, 1, 1);
+plot(ostatnie.data, ostatnie.zamkniecie, 'Color', [0.75 0.75 0.75], 'LineWidth', 1.2); hold on;
+plot(ostatnie.data(dniKup), ostatnie.zamkniecie(dniKup), 'o', 'MarkerSize', 5, ...
+    'MarkerFaceColor', ZLOTY, 'MarkerEdgeColor', ZLOTY);
+plot(ostatnie.data(dniSprzedaj), ostatnie.zamkniecie(dniSprzedaj), 'o', 'MarkerSize', 5, ...
+    'MarkerFaceColor', FIOLETOWY, 'MarkerEdgeColor', FIOLETOWY);
 ylabel('cena zamknięcia [USDT]');
+legend('cena', sprintf('dzień z „kup” (%d)', sum(dniKup)), sprintf('dzień z „sprzedaj” (%d)', sum(dniSprzedaj)), ...
+    'Location', 'northeast');
+xlim(zakresDat);
 xtickformat('MM.yyyy');
-title('BTC/USDT, ostatni rok');
+title('BTC/USDT, ostatni rok, z decyzjami układu hybrydowego');
 grid on;
 
-subplot(2, 1, 2);
-area(ostatnie.data, ostatnie.rekomendacja);
-ylim([-100 100]);
-yline(0, '--');
-ylabel('rekomendacja [-100 sprzedaj ... +100 kup]');
+dol = subplot(2, 1, 2);
+area(ostatnie.data, ostatnie.rekomendacja, 'FaceColor', [0.45 0.45 0.45], 'EdgeColor', [0.75 0.75 0.75]); hold on;
+yline(25, '--', 'próg kup', 'Color', ZLOTY, 'LineWidth', 1.5, 'LabelHorizontalAlignment', 'left');
+yline(-25, '--', 'próg sprzedaj', 'Color', FIOLETOWY, 'LineWidth', 1.5, 'LabelHorizontalAlignment', 'left');
+ylim([-60 80]);
+xlim(zakresDat);
+ylabel('rekomendacja [pkt]');
 xtickformat('MM.yyyy');
-title('Rekomendacja układu hybrydowego (ANFIS + Mamdani)');
+title('Rekomendacja: powyżej +25 „kup”, poniżej −25 „sprzedaj”, pomiędzy „trzymaj”');
 grid on;
+linkaxes([gora dol], 'x');
 zapisz_wykres(fullfile(folderWykresow, 'symulacja_w_czasie.png'));
 
 dniTest = T.data(test);

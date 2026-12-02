@@ -103,3 +103,43 @@ od 69,3 do 81,8 z ANFIS i od 63,3 do 82,9 bez ANFIS (średnio 75,2 i 74,9).
 **Decyzja.** Do ustalenia przez zespół. Prognoza tygodniowa jest lepszym modelem i lepiej pasuje do
 rekomendacji „na najbliższy tydzień”. Zmiana wymagałaby aktualizacji `przygotuj_dane_anfis.m`,
 `demo_hybryda.m`, `docs/PLAN.md` i prezentacji.
+
+## 4. System bez ograniczeń: kupuje i sprzedaje według trendu (2 grudnia 2026)
+
+**Pytanie.** Obecny system prawie nigdy nie sprzedaje i kupuje z opóźnieniem. Czy prosty, symetryczny
+zestaw reguł bez hamulców daje lepsze decyzje?
+
+**Co zmieniono (tylko w teście, główny system bez zmian).** Skrypt `matlab/test_bez_ograniczen.m`
+buduje wariant Mamdaniego z tą samą tabelą reguł dla każdej zmienności (zmienność niczego nie blokuje):
+
+| RSI \ trend | spadkowy | boczny | wzrostowy |
+| --- | --- | --- | --- |
+| wyprzedany | trzymaj | kup | kup |
+| neutralny | sprzedaj | trzymaj | kup |
+| wykupiony | sprzedaj | sprzedaj | trzymaj |
+
+Zbiory, operatory i prognoza ANFIS są takie same jak w obecnym systemie. `zbuduj_mamdani` przyjmuje
+teraz opcjonalnie własną tabelę reguł; bez argumentu buduje system jak dotąd.
+
+**Efekt.**
+
+| | obecny | bez ograniczeń | kup i trzymaj |
+| --- | --- | --- | --- |
+| Udział dni kup / trzymaj / sprzedaj (cała historia) | 21 / 77 / 2% | 16 / 69 / 15% | |
+| Udział dni kup / trzymaj / sprzedaj (okres testowy) | 13 / 87 / 0% | 5 / 78 / 16% | |
+| Portfel ze 100, okres testowy | 62,1 (1 transakcja) | 63,4 (3) | 70,1 |
+| Portfel ze 100, cała historia 2020–2026 | 512,4 (21) | 283,5 (33) | 618,9 |
+| Scenariusze zgodne z oczekiwaniem | 6 z 6 | 5 z 6 | |
+
+**Wnioski.**
+
+- System bez ograniczeń sprzedaje, ale w złych momentach: w marcu i lipcu 2026 „sprzedaj” pada
+  na dołkach, już po spadku (wykres `wykresy/test_bez_ograniczen.png`).
+- Na okresie testowym jest minimalnie lepszy (63,4 wobec 62,1), na całej historii wyraźnie gorszy
+  (283,5 wobec 512,4). Oba przegrywają z „kup i trzymaj”.
+- Przyczyną nie są ograniczenia, tylko spóźnione wejścia: trend liczony ze średniej z 50 dni zmienia
+  się, gdy ruch ceny już się wydarzył. Symetryczne reguły tylko dokładają sprzedaż po spadku.
+- Przy jednej tabeli dla wszystkich zmienności prognoza ANFIS prawie nie ma wpływu na kierunek decyzji.
+
+**Decyzja.** Obecny system zostaje. Poprawy trzeba szukać w szybszym wejściu trendu (np. średnia
+z 20 dni), a nie w zdejmowaniu ograniczeń.

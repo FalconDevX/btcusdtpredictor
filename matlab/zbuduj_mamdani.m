@@ -1,4 +1,4 @@
-function fis = zbuduj_mamdani()
+function fis = zbuduj_mamdani(tabela)
     fis = mamfis( ...
         'Name', 'rekomendacja_btc', ...
         'AndMethod', 'min', ...
@@ -31,17 +31,19 @@ function fis = zbuduj_mamdani()
     T = 2;
     K = 3;
 
-    tabela(:, :, 1) = [         T        K        K
+    if nargin == 0
+        tabela(:, :, 1) = [     T        K        K
                                 T        T        K
                                 S        S        T ];
 
-    tabela(:, :, 2) = [         T        K        K
+        tabela(:, :, 2) = [     T        K        K
                                 T        T        K
                                 S        T        T ];
 
-    tabela(:, :, 3) = [         T        T        T
+        tabela(:, :, 3) = [     T        T        T
                                 S        T        T
                                 S        S        T ];
+    end
 
     reguly = zeros(27, 6);
     nr = 0;
