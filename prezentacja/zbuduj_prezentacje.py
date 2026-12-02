@@ -299,14 +299,13 @@ def zbuduj():
         ("zbuduj_anfis.m", True), "tworzy i uczy blok ANFIS",
         ("demo_mamdani.m, demo_anfis.m, demo_hybryda.m", True), "scenariusze, uczenie ANFIS, cały układ",
     ], rozmiar=14)
-    karta(s, 6.85, 1.7, 5.85, 5.1, "DEMO NA ŻYWO", [
-        "1. Uruchamiamy demo_mamdani: tabela sześciu scenariuszy i wykresy.",
-        "2. Otwieramy rekomendacja_btc.fis w Fuzzy Logic Designer i zmieniamy wejścia w podglądzie reguł.",
-        "3. Uruchamiamy demo_anfis: uczenie i błąd prognozy.",
-        "4. Uruchamiamy demo_hybryda: rekomendacja układu ANFIS + Mamdani na dziś.",
-        "Wykresy obracamy i przybliżamy po otwarciu: pokaz_wykresy.",
+    karta(s, 6.85, 1.7, 5.85, 5.1, "CO POKAŻEMY NA DEMO", [
+        "• Sześć scenariuszy i ich rekomendacje.",
+        "• Podgląd reguł w Fuzzy Logic Designer: zmiana wejść na żywo.",
+        "• Uczenie ANFIS i błąd prognozy.",
+        "• Rekomendację całego układu na ostatni dzień danych.",
         "Kod i dane: github.com/FalconDevX/btcusdtpredictor",
-    ], rozmiar=15, kolor_naglowka=MORSKI)
+    ], rozmiar=16, kolor_naglowka=MORSKI)
 
     s = slajd_tresci(prezentacja, next(licznik), "Sześć scenariuszy, każdy z oczekiwaną rekomendacją", "SCENARIUSZE WNIOSKOWANIA", ZIELEN)
     tabela(s, 0.65, 1.7, [4.6, 1.1, 1.3, 1.6, 1.75, 1.7], [
@@ -376,7 +375,7 @@ def zbuduj():
          "wynik zależy od okresu; żaden wariant nie bije „kup i trzymaj” na całej historii (dodatek, slajd 21)"],
     ], rozmiar=12, wys_wiersza=0.72)
     tekst(s, 0.65, 6.3, 12.05, 0.6,
-          "Każdą zmianę i jej efekt opisuje docs/STROJENIE.md. Testy nie zmieniają głównego systemu: osobne skrypty test_*.m w folderze matlab.",
+          "W systemie zostały dwie pierwsze zmiany. Trzy testy sprawdziliśmy na osobnych wariantach i nie weszły do systemu, bo nie poprawiły decyzji.",
           rozmiar=12, kolor=SZARY)
 
     s = slajd_tresci(prezentacja, next(licznik), "Uzasadnialne reguły dają czytelną rekomendację", "WNIOSKI I PODZIAŁ PRACY", ZIELEN)
@@ -398,7 +397,6 @@ def zbuduj():
     obraz(s, GRAFIKI / "wskazniki.png", 0.8, 1.8, 11.75, 4.15)
     tekst(s, 0.65, 6.2, 12.05, 0.8, [
         "Wszystkie wejścia są względne (procent ceny, krotność średniej), więc mają podobny zakres w 2020 i w 2026 roku, choć cena BTC wzrosła kilkukrotnie.",
-        "Wskaźniki liczy python/policz_wskazniki.py i zapisuje do data/wskazniki_1d.csv.",
     ], rozmiar=12, kolor=SZARY, odstep=4)
 
     s = slajd_tresci(prezentacja, next(licznik), "Czego nauczył się ANFIS: prognoza rośnie z dzisiejszą zmiennością", "DODATEK: BLOK ANFIS", FIOLET)
