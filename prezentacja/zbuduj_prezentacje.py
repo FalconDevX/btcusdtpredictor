@@ -267,7 +267,20 @@ def zbuduj():
         "sprzedaj [−100 −100 −60 −10], trzymaj [−40 0 40], kup [10 60 100 100]",
     ], rozmiar=12, kolor_naglowka=ZIELEN)
 
-    s = slajd_tresci(prezentacja, 6, "27 reguł: trend prowadzi, RSI koryguje, zmienność hamuje", "ROZMYTA BAZA WIEDZY")
+    s = slajd_tresci(prezentacja, 6, "ANFIS: dwa dzwony na wejście i 8 reguł z wzorem liniowym", "BLOK ANFIS", FIOLET)
+    prostokat(s, 0.65, 1.7, 12.05, 3.0, BIALY, zaokraglony=True)
+    obraz(s, WYKRESY / "anfis_dzwony.png", 0.8, 1.78, 11.75, 2.85)
+    karta(s, 0.65, 4.9, 3.85, 1.9, "ZBIORY", [
+        "Krzywe Gaussa, po dwie na wejście: niski i wysoki. Środki na krańcach danych, szerokość σ 8,35 / 6,90 / 1,98.",
+    ], rozmiar=12, kolor_naglowka=FIOLET)
+    karta(s, 4.75, 4.9, 3.85, 1.9, "REGUŁY", [
+        "2 × 2 × 2 = 8 reguł Sugeno. Wynik reguły: p·zakres + q·średnia + r·wolumen + s. Razem 44 parametry.",
+    ], rozmiar=12, kolor_naglowka=FIOLET)
+    karta(s, 8.85, 4.9, 3.85, 1.9, "UCZENIE", [
+        "Hybrydowe: wzory metodą najmniejszych kwadratów, zbiory gradientem. 60 epok, wybór po błędzie walidacyjnym.",
+    ], rozmiar=12, kolor_naglowka=FIOLET)
+
+    s = slajd_tresci(prezentacja, 7, "27 reguł: trend prowadzi, RSI koryguje, zmienność hamuje", "ROZMYTA BAZA WIEDZY")
     prostokat(s, 0.65, 1.7, 12.05, 3.75, BIALY, zaokraglony=True)
     obraz(s, GRAFIKI / "baza_regul.png", 0.9, 1.8, 11.55, 3.55)
     tekst(s, 0.65, 5.6, 12.05, 1.4, [
@@ -276,7 +289,7 @@ def zbuduj():
         "Źródło wiedzy: zasady analizy technicznej (podążanie za trendem, RSI jako sygnał wykupienia i wyprzedania).",
     ], rozmiar=13, odstep=5)
 
-    s = slajd_tresci(prezentacja, 7, "Python liczy wskaźniki, MATLAB buduje i uczy system", "IMPLEMENTACJA I DEMO", MORSKI)
+    s = slajd_tresci(prezentacja, 8, "Python liczy wskaźniki, MATLAB buduje i uczy system", "IMPLEMENTACJA I DEMO", MORSKI)
     karta(s, 0.65, 1.7, 5.85, 5.1, "ŚRODOWISKO I PLIKI", [
         "Python 3 (bez dodatkowych bibliotek) oraz MATLAB R2026b z Fuzzy Logic Toolbox.",
         ("policz_wskazniki.py", True), "liczy wskaźniki ze świec dziennych",
@@ -292,7 +305,7 @@ def zbuduj():
         "Kod i dane: github.com/FalconDevX/btcusdtpredictor",
     ], rozmiar=16, kolor_naglowka=MORSKI)
 
-    s = slajd_tresci(prezentacja, 8, "Sześć scenariuszy, każdy z oczekiwaną rekomendacją", "SCENARIUSZE WNIOSKOWANIA", ZIELEN)
+    s = slajd_tresci(prezentacja, 9, "Sześć scenariuszy, każdy z oczekiwaną rekomendacją", "SCENARIUSZE WNIOSKOWANIA", ZIELEN)
     tabela(s, 0.65, 1.7, [4.6, 1.1, 1.3, 1.6, 1.75, 1.7], [
         ["Scenariusz", "RSI", "Trend", "Zmienność", "Rekomendacja", "Odczyt"],
         ["Dołek w trendzie wzrostowym", "25", "+12%", "2,0%", "+64,6", "kup"],
@@ -307,7 +320,7 @@ def zbuduj():
         "Odczyt słowny: powyżej +25 „kup”, poniżej −25 „sprzedaj”, pomiędzy „trzymaj” (progi umowne).",
     ], rozmiar=12, kolor=SZARY, odstep=4)
 
-    s = slajd_tresci(prezentacja, 9, "Płaskie strefy decyzji i strome przejścia między nimi", "ANALIZA TRENDÓW", FIOLET)
+    s = slajd_tresci(prezentacja, 10, "Płaskie strefy decyzji i strome przejścia między nimi", "ANALIZA TRENDÓW", FIOLET)
     prostokat(s, 0.65, 1.7, 12.05, 4.25, BIALY, zaokraglony=True)
     obraz(s, WYKRESY / "powierzchnie.png", 0.8, 1.8, 11.75, 4.05)
     tekst(s, 0.65, 6.1, 12.05, 0.9, [
@@ -315,16 +328,16 @@ def zbuduj():
         "Trzecie wejście jest na każdym wykresie stałe: RSI 50, trend 0%, zmienność 3%.",
     ], rozmiar=12, kolor=SZARY, odstep=4)
 
-    s = slajd_tresci(prezentacja, 10, "ANFIS + Mamdani najczęściej każe trzymać: 77% dni", "SYMULACJA W CZASIE", MORSKI)
+    s = slajd_tresci(prezentacja, 11, "System kupuje z opóźnieniem i prawie nie sprzedaje", "SYMULACJA W CZASIE", MORSKI)
     prostokat(s, 0.65, 1.7, 8.4, 5.1, BIALY, zaokraglony=True)
     obraz(s, WYKRESY / "symulacja_w_czasie.png", 0.8, 1.85, 8.1, 4.8)
     karta(s, 9.35, 1.7, 3.35, 5.1, "CO WIDAĆ", [
-        "2476 dni, Mamdani z prognozą ANFIS: kup 21%, trzymaj 77%, sprzedaj 2%.",
-        "W ostatnim roku przy spadkach system każe trzymać, a nie sprzedawać: ani jednego „sprzedaj”.",
-        "System reaguje z opóźnieniem, bo trend liczymy ze średniej z 50 dni.",
-    ], rozmiar=15, kolor_naglowka=MORSKI)
+        "Ostatni rok: „kup” w 47 dniach, „sprzedaj” w żadnym.",
+        "„Kup” pada po wzrostach: dzień po szczycie 14.01 i jeszcze w trakcie spadków w czerwcu i listopadzie.",
+        "Powód: trend liczymy ze średniej z 50 dni. Cała historia: kup 21%, trzymaj 77%, sprzedaj 2%.",
+    ], rozmiar=13, kolor_naglowka=MORSKI)
 
-    s = slajd_tresci(prezentacja, 11, "ANFIS bije prognozy naiwne, ale uczenie nic nie daje", "OCENA BLOKU ANFIS", FIOLET)
+    s = slajd_tresci(prezentacja, 12, "ANFIS bije prognozy naiwne, ale uczenie nic nie daje", "OCENA BLOKU ANFIS", FIOLET)
     prostokat(s, 0.65, 1.7, 5.9, 4.1, BIALY, zaokraglony=True)
     obraz(s, GRAFIKI / "bledy_prognozy.png", 0.8, 1.85, 5.6, 3.8)
     prostokat(s, 6.8, 1.7, 5.9, 4.1, BIALY, zaokraglony=True)
@@ -335,7 +348,7 @@ def zbuduj():
         "Najlepsza jest epoka 1 z 60: błąd uczący stoi w miejscu, a walidacyjny powoli rośnie.",
     ], rozmiar=12, kolor=SZARY, odstep=4)
 
-    s = slajd_tresci(prezentacja, 12, "Prognoza ANFIS zmienia decyzję w 10 z 372 dni", "OCENA POPRAWNOŚCI")
+    s = slajd_tresci(prezentacja, 13, "Prognoza ANFIS zmienia decyzję w 10 z 372 dni", "OCENA POPRAWNOŚCI")
     prostokat(s, 0.65, 1.7, 8.4, 5.1, BIALY, zaokraglony=True)
     obraz(s, WYKRESY / "hybryda_porownanie.png", 0.8, 1.85, 8.1, 4.8)
     karta(s, 9.35, 1.7, 3.35, 5.1, "CO WIDAĆ", [
@@ -345,7 +358,7 @@ def zbuduj():
         "Działa: 6 z 6 scenariuszy, ANFIS lepszy od prognoz naiwnych.",
     ], rozmiar=14, kolor_naglowka=MORSKI)
 
-    s = slajd_tresci(prezentacja, 13, "Strojenie: co zmieniliśmy i z jakim efektem", "STROJENIE", FIOLET)
+    s = slajd_tresci(prezentacja, 14, "Strojenie: co zmieniliśmy i z jakim efektem", "STROJENIE", FIOLET)
     tabela(s, 0.65, 1.7, [4.9, 7.15], [
         ["Zmiana", "Efekt"],
         ["Reguła „RSI neutralny i trend spadkowy”: sprzedaj tylko przy wysokiej zmienności",
@@ -354,20 +367,22 @@ def zbuduj():
          "przeuczenie: błąd testowy 1,87–2,37 zamiast 1,86, więc zostały 2 zbiory i 8 reguł"],
         ["ANFIS przewiduje zmienność na tydzień zamiast na jutro (test)",
          "błąd 1,27 wobec 1,38 dla średniej z 14 dni; uczenie działa (najlepsza epoka 56 zamiast 1)"],
-    ], rozmiar=12, wys_wiersza=0.62)
-    prostokat(s, 0.65, 4.45, 6.9, 2.35, BIALY, zaokraglony=True)
-    obraz(s, WYKRESY / "test_horyzont_7.png", 0.75, 4.5, 6.7, 2.25)
-    karta(s, 7.8, 4.45, 4.9, 2.35, "WNIOSEK", [
-        "Zmienność na tydzień da się przewidzieć wyraźnie lepiej niż na jeden dzień.",
-        "Decyzja zmienia się w 15 dniach zamiast 10; zysk w portfelu mieści się w granicach przypadku.",
-    ], rozmiar=12, kolor_naglowka=FIOLET)
+        ["Reguły bez ograniczeń: kupuj i sprzedawaj według trendu (test)",
+         "sprzedaje na dołkach; portfel 2020–2026: 284 zamiast 512 (kup i trzymaj 619)"],
+    ], rozmiar=12, wys_wiersza=0.52)
+    karta(s, 0.65, 4.6, 12.05, 2.2, "WNIOSEK", [
+        "Prognoza zmienności na tydzień jest wyraźnie lepsza, ale prawie nie zmienia decyzji systemu.",
+        "Problemem nie są ograniczenia w regułach, tylko spóźniony trend: po zdjęciu hamulców system sprzedaje na dołkach i wynik się pogarsza.",
+        "Następny krok: szybsza średnia w trendzie (np. 20 dni zamiast 50).",
+    ], rozmiar=13, kolor_naglowka=FIOLET)
 
-    s = slajd_tresci(prezentacja, 14, "Uzasadnialne reguły dają czytelną rekomendację", "WNIOSKI I PODZIAŁ PRACY", ZIELEN)
-    karta(s, 0.65, 1.7, 5.85, 5.1, "NAJWAŻNIEJSZY WNIOSEK", [
-        "Cel został osiągnięty: system zamienia trzy liczby na jedną rekomendację, a każdą decyzję da się wytłumaczyć regułą.",
-        "ANFIS przewiduje zmienność lepiej niż prognozy naiwne, ale rady systemu nie dały przewagi nad trzymaniem BTC (62 wobec 70 ze 100 w roku testowym).",
-        "Odbiorca: inwestor indywidualny. System jest wsparciem decyzji, a nie poradą inwestycyjną.",
-    ], rozmiar=16, kolor_naglowka=ZIELEN)
+    s = slajd_tresci(prezentacja, 15, "Uzasadnialne reguły dają czytelną rekomendację", "WNIOSKI I PODZIAŁ PRACY", ZIELEN)
+    prostokat(s, 0.65, 1.7, 5.85, 2.55, BIALY, zaokraglony=True)
+    obraz(s, WYKRESY / "ocena_strategii.png", 0.75, 1.75, 5.65, 2.45)
+    karta(s, 0.65, 4.45, 5.85, 2.35, "NAJWAŻNIEJSZY WNIOSEK", [
+        "Każdą decyzję da się wytłumaczyć regułą, ale rady systemu nie pokonały „kup i trzymaj” (62 wobec 70 ze 100 w roku testowym).",
+        "Ulepszenie: szybszy trend (np. średnia z 20 dni). System wspiera decyzję, nie jest poradą inwestycyjną.",
+    ], rozmiar=12, kolor_naglowka=ZIELEN)
     karta(s, 6.85, 1.7, 5.85, 5.1, "PODZIAŁ PRACY", [
         *[f"{osoba}: [zakres odpowiedzialności]" for osoba in
           (ZESPOL if PLIK_ZESPOLU.exists() else ["Osoba 1", "Osoba 2", "Osoba 3"])],
