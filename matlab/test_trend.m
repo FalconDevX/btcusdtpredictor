@@ -86,11 +86,11 @@ title('Okres testowy (ostatni rok), bez prowizji');
 grid on;
 
 subplot(2, 1, 2);
-semilogy(W.data(wszystkie), cena(wszystkie) / cena(wszystkie(1)) * 100, '--', 'Color', [0.75 0.75 0.75], 'LineWidth', 1.5); hold on;
+plot(W.data(wszystkie), cena(wszystkie) / cena(wszystkie(1)) * 100, '--', 'Color', [0.75 0.75 0.75], 'LineWidth', 1.5); hold on;
 for k = 1:3
-    semilogy(W.data(wszystkie), krzyweCale(:, k), 'Color', KOLORY{k}, 'LineWidth', 1.8);
+    plot(W.data(wszystkie), krzyweCale(:, k), 'Color', KOLORY{k}, 'LineWidth', 1.8);
 end
-ylabel('portfel (start = 100, skala log.)');
+ylabel('portfel (start = 100)');
 xtickformat('yyyy');
 title('Cała historia 2020–2026, bez prowizji');
 grid on;
