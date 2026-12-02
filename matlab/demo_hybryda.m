@@ -39,16 +39,39 @@ title('Rekomendacja układu hybrydowego (ANFIS + Mamdani)');
 grid on;
 zapisz_wykres(fullfile(folderWykresow, 'symulacja_w_czasie.png'));
 
-figure('Name', 'Porownanie rekomendacji', 'Position', [100 100 1200 450]);
-plot(T.data(test), T.rekomendacjaBezAnfis(test), 'LineWidth', 1.2); hold on;
-plot(T.data(test), T.rekomendacja(test), 'LineWidth', 1.2);
-yline(0, '--');
-ylim([-100 100]);
-ylabel('rekomendacja [-100 sprzedaj ... +100 kup]');
-legend('Mamdani bez ANFIS', 'układ hybrydowy', 'Location', 'best');
+dniTest = T.data(test);
+bezAnfis = T.rekomendacjaBezAnfis(test);
+zAnfis = T.rekomendacja(test);
+roznicaTest = zAnfis - bezAnfis;
+innaDecyzja = decyzja(zAnfis) ~= decyzja(bezAnfis);
+zakresDat = [dniTest(1) dniTest(end)];
+
+figure('Name', 'Porownanie rekomendacji', 'Position', [100 100 1200 700]);
+gora = subplot(3, 1, [1 2]);
+plot(dniTest, bezAnfis, 'Color', [155 138 240] / 255, 'LineWidth', 2.4); hold on;
+plot(dniTest, zAnfis, 'Color', [201 162 77] / 255, 'LineWidth', 1.2);
+yline([-25 25], ':', {'próg sprzedaj', 'próg kup'}, 'Color', [0.6 0.6 0.6], 'LabelHorizontalAlignment', 'left');
+plot(dniTest(innaDecyzja), zAnfis(innaDecyzja), 'o', 'MarkerSize', 9, 'LineWidth', 1.5, 'Color', [1 1 1]);
+ylim([-50 70]);
+xlim(zakresDat);
+ylabel('rekomendacja [pkt]');
+legend('Mamdani bez ANFIS', 'układ hybrydowy (z ANFIS)', '', '', 'inna decyzja', 'Location', 'northwest');
 xtickformat('MM.yyyy');
-title('Wpływ prognozy ANFIS na rekomendację (okres testowy)');
+title(sprintf('Wpływ prognozy ANFIS na rekomendację: inna decyzja w %d z %d dni testowych', ...
+    sum(innaDecyzja), numel(innaDecyzja)));
 grid on;
+
+dol = subplot(3, 1, 3);
+bar(dniTest, roznicaTest, 1, 'FaceColor', [201 162 77] / 255, 'EdgeColor', 'none'); hold on;
+plot(dniTest(innaDecyzja), roznicaTest(innaDecyzja), 'o', 'MarkerSize', 9, 'LineWidth', 1.5, 'Color', [1 1 1]);
+yline(0, '-', 'Color', [0.6 0.6 0.6]);
+xlim(zakresDat);
+ylabel('różnica [pkt]');
+xtickformat('MM.yyyy');
+title(sprintf('Różnica: z ANFIS minus bez ANFIS (średnio %.1f pkt, powyżej 20 pkt w %d dniach)', ...
+    mean(abs(roznicaTest)), sum(abs(roznicaTest) > 20)));
+grid on;
+linkaxes([gora dol], 'x');
 zapisz_wykres(fullfile(folderWykresow, 'hybryda_porownanie.png'));
 
 fprintf('Uklad hybrydowy, cala historia: %d dni (%s - %s).\n', height(T), string(T.data(1)), string(T.data(end)));
