@@ -335,26 +335,34 @@ def zbuduj():
         "Najlepsza jest epoka 1 z 60: błąd uczący stoi w miejscu, a walidacyjny powoli rośnie.",
     ], rozmiar=12, kolor=SZARY, odstep=4)
 
-    s = slajd_tresci(prezentacja, 12, "Prognoza ANFIS prawie nie zmienia decyzji systemu", "OCENA POPRAWNOŚCI I STROJENIE")
-    karta(s, 0.65, 1.7, 3.85, 5.1, "CO DZIAŁA", [
-        "• 6 z 6 scenariuszy zgodnych z oczekiwaniem.",
-        "• Powierzchnie zgodne z intuicją i wiedzą z analizy technicznej.",
-        "• ANFIS lepszy od obu prognoz naiwnych na danych, których nie widział.",
-    ], rozmiar=15, kolor_naglowka=ZIELEN)
-    karta(s, 4.75, 1.7, 3.85, 5.1, "OGRANICZENIA", [
-        "• Wersja z ANFIS różni się od wersji bez niego średnio o 1,3 punktu.",
-        "• Uczenie ANFIS nie poprawia modelu po pierwszej epoce.",
-        "• Trend wychodzi poza zakres ±30% w 110 z 2476 dni i jest przycinany.",
-        "• System nie uwzględnia prowizji ani wiadomości z rynku.",
-    ], rozmiar=15)
-    karta(s, 8.85, 1.7, 3.85, 5.1, "PLAN STROJENIA", [
-        "• Zawęzić zbiory zmienności w Mamdani, żeby prognoza realnie wpływała na wynik.",
-        "• Sprawdzić inne ustawienia ANFIS: liczbę zbiorów i krok uczenia.",
-        "• Poszerzyć zakres trendu albo zmienić sposób jego liczenia.",
-        "Strojenie nie zostało jeszcze wykonane.",
-    ], rozmiar=15, kolor_naglowka=FIOLET)
+    s = slajd_tresci(prezentacja, 12, "Prognoza ANFIS zmienia decyzję w 10 z 372 dni", "OCENA POPRAWNOŚCI")
+    prostokat(s, 0.65, 1.7, 8.4, 5.1, BIALY, zaokraglony=True)
+    obraz(s, WYKRESY / "hybryda_porownanie.png", 0.8, 1.85, 8.1, 4.8)
+    karta(s, 9.35, 1.7, 3.35, 5.1, "CO WIDAĆ", [
+        "Z ANFIS i bez niego rekomendacja różni się średnio o 1,5 punktu.",
+        "ANFIS najczęściej łagodzi „sprzedaj”, gdy przewiduje spokojniejszy rynek.",
+        "Portfel ze 100: 62,1 z ANFIS, 61,7 bez, 70,1 przy „kup i trzymaj”.",
+        "Działa: 6 z 6 scenariuszy, ANFIS lepszy od prognoz naiwnych.",
+    ], rozmiar=14, kolor_naglowka=MORSKI)
 
-    s = slajd_tresci(prezentacja, 13, "Uzasadnialne reguły dają czytelną rekomendację", "WNIOSKI I PODZIAŁ PRACY", ZIELEN)
+    s = slajd_tresci(prezentacja, 13, "Strojenie: co zmieniliśmy i z jakim efektem", "STROJENIE", FIOLET)
+    tabela(s, 0.65, 1.7, [4.9, 7.15], [
+        ["Zmiana", "Efekt"],
+        ["Reguła „RSI neutralny i trend spadkowy”: sprzedaj tylko przy wysokiej zmienności",
+         "„sprzedaj” w 4% dni zamiast 15%; po nim cena średnio spada (−0,8% w 30 dni), wcześniej rosła"],
+        ["ANFIS: 3 zbiory na wejście i dłuższe uczenie",
+         "przeuczenie: błąd testowy 1,87–2,37 zamiast 1,86, więc zostały 2 zbiory i 8 reguł"],
+        ["ANFIS przewiduje zmienność na tydzień zamiast na jutro (test)",
+         "błąd 1,27 wobec 1,38 dla średniej z 14 dni; uczenie działa (najlepsza epoka 56 zamiast 1)"],
+    ], rozmiar=12, wys_wiersza=0.62)
+    prostokat(s, 0.65, 4.45, 6.9, 2.35, BIALY, zaokraglony=True)
+    obraz(s, WYKRESY / "test_horyzont_7.png", 0.75, 4.5, 6.7, 2.25)
+    karta(s, 7.8, 4.45, 4.9, 2.35, "WNIOSEK", [
+        "Zmienność na tydzień da się przewidzieć wyraźnie lepiej niż na jeden dzień.",
+        "Decyzja zmienia się w 15 dniach zamiast 10; zysk w portfelu mieści się w granicach przypadku.",
+    ], rozmiar=12, kolor_naglowka=FIOLET)
+
+    s = slajd_tresci(prezentacja, 14, "Uzasadnialne reguły dają czytelną rekomendację", "WNIOSKI I PODZIAŁ PRACY", ZIELEN)
     karta(s, 0.65, 1.7, 5.85, 5.1, "NAJWAŻNIEJSZY WNIOSEK", [
         "Cel został osiągnięty: system zamienia trzy liczby na jedną rekomendację, a każdą decyzję da się wytłumaczyć regułą.",
         "ANFIS przewiduje zmienność lepiej niż prognozy naiwne, ale rady systemu nie dały przewagi nad trzymaniem BTC (62 wobec 70 ze 100 w roku testowym).",
