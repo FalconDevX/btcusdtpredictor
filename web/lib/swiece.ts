@@ -1,22 +1,19 @@
-// Wczytuje świece z pliku CSV (../data/btcusdt_1d.csv) i sprawdza, czy danych nie brakuje.
-// Ten kod działa tylko po stronie serwera.
-
 import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
 export type Swieca = {
-  d: string; // data w formacie RRRR-MM-DD (początek świecy, UTC)
-  o: number; // cena otwarcia
-  h: number; // cena maksymalna
-  l: number; // cena minimalna
-  c: number; // cena zamknięcia
-  v: number; // wolumen w BTC
+  d: string;
+  o: number;
+  h: number;
+  l: number;
+  c: number;
+  v: number;
 };
 
 export type Kontrola = {
   nazwa: string;
   opis: string;
-  znalezione: string[]; // pusta lista = wszystko w porządku
+  znalezione: string[];
 };
 
 export type WynikWczytania =
@@ -85,7 +82,6 @@ export function wczytajSwiece(): WynikWczytania {
     { nazwa: "Zero volume", opis: "A day without trading means an exchange outage.", znalezione: zerowyWolumen },
   ];
 
-  // Dane są zamrożone na zakresie użytym w projekcie, więc nie sprawdzamy, czy brakuje najnowszych dni.
   return {
     ok: true,
     plik,
@@ -94,3 +90,4 @@ export function wczytajSwiece(): WynikWczytania {
     kontrole,
   };
 }
+

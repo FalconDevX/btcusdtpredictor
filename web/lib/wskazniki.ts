@@ -1,14 +1,11 @@
-// Wskaźniki liczone ze świec dziennych. Te same wzory co w matlab/policz_wskazniki.m,
-// żeby wykres w przeglądarce pokazywał dokładnie te wejścia, które dostaje system rozmyty.
-
 import type { Swieca } from "./swiece";
 
 export type Wskazniki = {
-  sma: number | null; // średnia cena zamknięcia z 50 dni [USDT]
-  rsi: number | null; // RSI z 14 dni [0–100]
-  trend: number | null; // odległość ceny od średniej z 50 dni [%]
-  zm: number | null; // średni zakres dnia z 14 dni jako procent ceny (ATR) [%]
-  wol: number | null; // wolumen względem średniej z 20 dni [krotność]
+  sma: number | null;
+  rsi: number | null;
+  trend: number | null;
+  zm: number | null;
+  wol: number | null;
 };
 
 const OKNO_RSI = 14;
@@ -16,7 +13,6 @@ const OKNO_ATR = 14;
 const OKNO_TRENDU = 50;
 const OKNO_WOLUMENU = 20;
 
-// Średnia z ostatnich `okno` wartości; null, dopóki okno nie jest pełne.
 function sredniaKroczaca(wartosci: number[], okno: number): (number | null)[] {
   const wynik: (number | null)[] = [];
   let suma = 0;
@@ -32,7 +28,6 @@ export function policzWskazniki(swiece: Swieca[]): Wskazniki[] {
   const n = swiece.length;
   const ceny = swiece.map((s) => s.c);
 
-  // RSI z wygładzaniem Wildera: porównuje średni dzienny wzrost ze średnim dziennym spadkiem.
   const rsi: (number | null)[] = new Array(n).fill(null);
   let srWzrost = 0;
   let srSpadek = 0;
@@ -50,7 +45,6 @@ export function policzWskazniki(swiece: Swieca[]): Wskazniki[] {
     if (i >= OKNO_RSI) rsi[i] = srSpadek === 0 ? 100 : 100 - 100 / (1 + srWzrost / srSpadek);
   }
 
-  // Prawdziwy zakres dnia uwzględnia też lukę względem wczorajszego zamknięcia.
   const zakresy = swiece.map((s, i) => {
     const wczoraj = i > 0 ? ceny[i - 1] : s.c;
     return Math.max(s.h - s.l, Math.abs(s.h - wczoraj), Math.abs(s.l - wczoraj));
@@ -77,8 +71,6 @@ export function policzWskazniki(swiece: Swieca[]): Wskazniki[] {
   });
 }
 
-// Granice, przy których zmienia się dominujący zbiór rozmyty (punkty przecięcia
-// funkcji przynależności z matlab/zbuduj_mamdani.m).
 export const GRANICE = {
   rsi: [38.6, 61.4],
   trend: [-6, 6],
@@ -96,3 +88,4 @@ export function zbiorTrendu(v: number) {
 export function zbiorZmiennosci(v: number) {
   return v < GRANICE.zm[0] ? "low" : v > GRANICE.zm[1] ? "high" : "medium";
 }
+

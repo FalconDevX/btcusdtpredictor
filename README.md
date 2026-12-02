@@ -81,6 +81,12 @@ uruchamia się go po `demo_anfis`.
 Wszystkie wykresy trafiają do `matlab/wykresy/`. Dodatkowo `rysuj_dzwony` rysuje zbiory rozmyte ANFIS
 (krzywe Gaussa) z odczytem przynależności dla ostatniego dnia danych testowych.
 
+Każdy wykres zapisuje się dwa razy: jako obrazek `.png` na slajdy i jako plik `.fig`, który można
+otworzyć w MATLAB-ie i oglądać dalej. Okna otwarte przez skrypty zostają interaktywne: kółko myszy
+przybliża, przeciąganie przesuwa wykres, a na powierzchniach 3D przeciąganie obraca widok. Wykresy
+zapisane wcześniej otwiera `pokaz_wykresy` (wszystkie) albo np. `pokaz_wykresy powierzchnie` lub
+`pokaz_wykresy anfis_*` (wybrane). Działa to także po uruchomieniu skryptów przez `matlab -batch`.
+
 ## Prezentacja
 
 Plik `prezentacja/Prezentacja_FIS_BTCUSDT.pptx` powstaje ze skryptu (wymaga Pythona z bibliotekami
@@ -95,6 +101,10 @@ python prezentacja/zbuduj_prezentacje.py
 czcionką Montserrat, której plik leży w `prezentacja/fonty/` (licencja SIL OFL).
 `python prezentacja/generuj_przyklady_wskaznikow.py` rysuje po jednym wykresie na wskaźnik z przykładem
 jego działania na prawdziwych danych (`prezentacja/grafiki/wskazniki/`).
+
+Z opcją `--pokaz` (np. `python prezentacja/generuj_przyklady_wskaznikow.py --pokaz`) skrypty
+`generuj_grafiki.py` i `generuj_przyklady_wskaznikow.py` zapisują obrazki jak zwykle, a potem otwierają
+wykresy w oknach, w których można je przybliżać i przesuwać.
 
 ## Zastrzeżenie
 

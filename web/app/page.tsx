@@ -3,8 +3,6 @@ import { connection } from "next/server";
 import { wczytajSwiece } from "@/lib/swiece";
 import Podglad from "./Podglad";
 
-// Część strony zależna od pliku CSV. `connection()` sprawia, że plik jest czytany
-// przy każdym odświeżeniu strony, a nie raz podczas budowania aplikacji.
 async function Dane() {
   await connection();
   const wynik = wczytajSwiece();
@@ -46,3 +44,4 @@ export default function Strona() {
     </main>
   );
 }
+

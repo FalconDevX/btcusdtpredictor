@@ -1,14 +1,11 @@
 @import "tailwindcss";
 
-/* Czcionki ładuje next/font w layout.tsx i wystawia je jako zmienne CSS. */
 @theme inline {
   --font-sans: var(--font-geist), system-ui, sans-serif;
   --font-display: var(--font-instrument), Georgia, serif;
   --font-mono: var(--font-geist-mono), ui-monospace, Consolas, monospace;
 }
 
-/* Paleta: czerń, stare złoto (wzrost) i fiolet (spadek).
-   Para złoto–fiolet jest sprawdzona pod kątem czytelności dla osób z zaburzeniami widzenia barw. */
 @theme {
   --color-tlo: #070707;
   --color-pow: #0d0d0e;
@@ -28,8 +25,6 @@ html {
 ::selection {
   background: rgb(184 146 63 / 0.35);
 }
-
-/* ---------- Wykresy SVG ---------- */
 
 .wykres {
   position: relative;
@@ -121,8 +116,6 @@ html {
   stroke-width: 1.5;
 }
 
-/* ---------- Dymek nad wykresem ---------- */
-
 .dymek {
   position: absolute;
   top: 8px;
@@ -162,8 +155,6 @@ html {
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Panel osi ceny ---------- */
-
 .panel-osi {
   fill: rgb(255 255 255 / 0.03);
   stroke: rgb(255 255 255 / 0.06);
@@ -180,8 +171,6 @@ html {
 .os {
   pointer-events: none;
 }
-
-/* ---------- Wskaźniki ---------- */
 
 .srednia {
   fill: none;
@@ -211,7 +200,6 @@ html {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   pointer-events: none;
-  /* Obrys w kolorze tła, żeby nazwa strefy była czytelna także wtedy, gdy przecina ją linia. */
   paint-order: stroke;
   stroke: var(--color-pow);
   stroke-width: 5px;
@@ -223,3 +211,4 @@ html {
   stroke: var(--color-pow);
   stroke-width: 2;
 }
+

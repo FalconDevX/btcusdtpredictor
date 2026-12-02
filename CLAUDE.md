@@ -27,7 +27,9 @@ rozmyty system wspomagania decyzji dla BTC/USDT, zbudowany jako hybryda ANFIS + 
   ze wskazaniem źródła i zakresu dat.
 - **Projekt musi się uruchamiać.** Po każdej zmianie sprawdź, że całość działa od zera według README,
   i aktualizuj README, gdy zmienia się sposób uruchomienia.
-- **Język:** dokumentacja, komentarze i komunikaty commitów po polsku.
+- **Bez komentarzy w kodzie.** Kod nie ma komentarzy (decyzja zespołu z 2 grudnia 2026). Wyjaśnienia
+  trafiają do README, `docs/` i prezentacji. Wyjątkiem są dyrektywy narzędzi, np. `eslint-disable`.
+- **Język:** dokumentacja i komunikaty commitów po polsku.
 - **Git:** pracuj na gałęziach i commituj małymi krokami. Nie nadpisuj historii na `main`.
   Repo jest publiczne, więc nie commituj kluczy API ani danych osobowych.
 
@@ -67,6 +69,9 @@ Cały kod systemu rozmytego leży w jednym folderze `matlab/`, żeby dało się 
 | `rekomendacja_hybrydowa.m` | Układ hybrydowy: ANFIS przewiduje zmienność na jutro, Mamdani dostaje ją z RSI i trendem i zwraca rekomendację. |
 | `demo_hybryda.m` | Cały system: symulacja na historii, porównanie z samym Mamdanim na okresie testowym, rekomendacja dla ostatniego dnia. |
 | `rysuj_dzwony.m` | Rysuje zbiory ANFIS (krzywe Gaussa) z odczytem przynależności dla ostatniego dnia testowego. |
+| `zapisz_wykres.m` | Nadaje wykresowi styl prezentacji, zapisuje go jako `.png` i `.fig` i włącza przybliżanie oraz obracanie. |
+| `wlacz_interakcje.m` | Włącza w oknie przybliżanie i przesuwanie, a na wykresach 3D obracanie myszą. |
+| `pokaz_wykresy.m` | Otwiera zapisane pliki `.fig` z `wykresy/` (wszystkie albo według wzorca, np. `pokaz_wykresy anfis_*`). |
 
 Stan na 1 grudnia 2026 (wszystkie skrypty uruchomione w MATLAB-ie R2026b z Fuzzy Logic Toolbox):
 
