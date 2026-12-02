@@ -61,3 +61,45 @@ Dla porównania regresja liniowa na tych samych wejściach: błąd uczący 2,699
 
 **Decyzja.** Zostają 2 zbiory na wejście i wybór epoki po błędzie walidacyjnym. Poprawy trzeba szukać
 w innych wejściach (np. dzień tygodnia, bo w weekendy rynek jest spokojniejszy), a nie w dłuższym uczeniu.
+
+## 3. ANFIS na tydzień do przodu (2 grudnia 2026)
+
+**Pytanie.** Czy ANFIS lepiej przewiduje zmienność na dłuższy okres niż jeden dzień i czy wtedy bardziej
+wpływa na rekomendacje?
+
+**Co zmieniono (tylko w teście, główny system bez zmian).** Skrypt `matlab/test_horyzont.m` uczy ANFIS
+z tymi samymi wejściami, zbiorami i podziałem 70/15/15, ale celem jest średni zakres dnia w kolejnych
+7 dniach zamiast zakresu jutro. Dla porównania liczy też wariant 1-dniowy (zgadza się z `demo_anfis`).
+
+**Prognoza** (błąd RMSE na danych testowych, punkty procentowe):
+
+| Horyzont | ANFIS | „jak dziś” | średnia z 14 dni | regresja liniowa | najlepsza epoka |
+| --- | --- | --- | --- | --- | --- |
+| 1 dzień | 1,856 | 2,189 | 1,976 | 1,838 | 1 |
+| 7 dni | **1,274** | 1,918 | 1,377 | 1,283 | 56 |
+
+**Wpływ na rekomendacje** (okres testowy, około 371 dni):
+
+| Horyzont | średnia różnica rekomendacji | dni z inną decyzją | portfel z ANFIS / bez, decyzja codziennie | kup i trzymaj |
+| --- | --- | --- | --- | --- |
+| 1 dzień | 1,5 pkt | 10 | 62,1 / 61,7 | 70,1 |
+| 7 dni | 1,6 pkt | 15 | 69,3 / 63,7 | 66,4 |
+
+Przy decyzji raz w tygodniu wynik zależy od dnia startu: dla 7 możliwych dni startu portfel wynosi
+od 69,3 do 81,8 z ANFIS i od 63,3 do 82,9 bez ANFIS (średnio 75,2 i 74,9).
+
+**Wnioski.**
+
+- Zmienność na tydzień da się przewidzieć wyraźnie dokładniej niż na jeden dzień: błąd 1,27 zamiast 1,86.
+  ANFIS jest o 7,5% lepszy od średniej z 14 dni i pierwszy raz minimalnie lepszy od regresji liniowej.
+- Uczenie zaczęło działać: najlepsza jest epoka 56, a nie 1. Przy celu z mniejszym szumem gradient
+  ma czego się nauczyć.
+- Wpływ na decyzje nadal jest mały: inna decyzja w 15 dniach zamiast 10.
+- Różnica portfeli 69,3 wobec 63,7 wygląda dobrze, ale jest w granicach przypadku: sama zmiana dnia startu
+  przy decyzji tygodniowej przesuwa wynik o kilkanaście punktów. Okres testowy jest też o kilka dni
+  przesunięty względem wariantu 1-dniowego (kup i trzymaj 66,4 zamiast 70,1), więc liczb z obu
+  wierszy nie należy porównywać wprost.
+
+**Decyzja.** Do ustalenia przez zespół. Prognoza tygodniowa jest lepszym modelem i lepiej pasuje do
+rekomendacji „na najbliższy tydzień”. Zmiana wymagałaby aktualizacji `przygotuj_dane_anfis.m`,
+`demo_hybryda.m`, `docs/PLAN.md` i prezentacji.
