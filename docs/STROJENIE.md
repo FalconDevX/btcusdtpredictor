@@ -143,3 +143,43 @@ teraz opcjonalnie własną tabelę reguł; bez argumentu buduje system jak dotą
 
 **Decyzja.** Obecny system zostaje. Poprawy trzeba szukać w szybszym wejściu trendu (np. średnia
 z 20 dni), a nie w zdejmowaniu ograniczeń.
+
+## 5. Szybszy trend: średnia z 10, 20 i 30 dni zamiast 50 (2 grudnia 2026)
+
+**Pytanie.** System kupuje po wzrostach, bo trend ze średniej z 50 dni się spóźnia. Czy szybsza
+średnia daje lepsze decyzje?
+
+**Co zmieniono (tylko w teście, główny system bez zmian).** Skrypt `matlab/test_trend.m` liczy trend
+jako odległość ceny od średniej z N dni (N = 10, 20, 30, 50) i podaje go do obecnego układu hybrydowego.
+Krótsza średnia daje mniejsze odchylenia (odchylenie standardowe trendu w latach uczących: 5,8 dla 10 dni,
+8,7 dla 20, 11,0 dla 30, 15,1 dla 50), więc zbiory „spadkowy” i „wzrostowy” rzadziej by się odpalały.
+Dlatego każdy wariant sprawdzono też w wersji skalowanej do odchylenia trendu z 50 dni.
+
+**Efekt** (portfel ze 100, bez prowizji; kup i trzymaj: 70,1 w okresie testowym, 618,9 w latach 2020–2026):
+
+| Trend | kup / sprzedaj (% dni) | transakcje 2020–2026 | okres testowy | 2020–2026 |
+| --- | --- | --- | --- | --- |
+| średnia z 10 dni | 19 / 7 | 47 | **76,7** | 91,4 |
+| z 10 dni, skalowany | 22 / 4 | 57 | 75,8 | 300,9 |
+| z 20 dni | 17 / 4 | 49 | 71,9 | 210,9 |
+| z 20 dni, skalowany | 18 / 2 | 39 | 63,6 | 512,0 |
+| z 30 dni | 16 / 2 | 19 | 65,0 | 468,8 |
+| z 30 dni, skalowany | 17 / 2 | 23 | 67,3 | **616,8** |
+| z 50 dni (obecny) | 21 / 2 | 21 | 62,1 | 512,4 |
+
+**Wnioski.**
+
+- Szybki trend (10 dni) wygrywa w ostatnim roku, nawet z „kup i trzymaj” (76,7 wobec 70,1), ale na całej
+  historii jest katastrofą (91 wobec 619). Częste sygnały w spadkowym roku pomogły, w latach wzrostów
+  wyrzucały z rynku. Wynik z jednego roku testowego nie wystarcza do wyboru wariantu.
+- Najrówniej wypada trend z 30 dni, skalowany: lepszy od obecnego w obu okresach (67,3 wobec 62,1
+  i 616,8 wobec 512,4). Na wykresie `wykresy/test_trend.png` jego portfel prawie pokrywa się z „kup i trzymaj”,
+  bo system prawie cały czas jest w rynku. Nie pokonuje „kup i trzymaj” w żadnym okresie.
+- Obecny trend z 50 dni był lepszy od „kup i trzymaj” tylko w spadkach 2022–2023, kiedy wcześniej wyszedł z rynku.
+- Wybór najlepszego z 7 wariantów na tych samych danych zawyża jego wynik. Uczciwie byłoby wybrać
+  wariant na danych walidacyjnych i dopiero sprawdzić na testowych.
+- Bez prowizji. Warianty z 40–57 transakcjami straciłyby na prowizjach najwięcej.
+
+**Decyzja.** Do ustalenia przez zespół. Szybszy trend nie rozwiązuje problemu: żaden wariant nie pokonuje
+„kup i trzymaj” na całej historii. Jeśli zmieniać, to na trend z 30 dni ze skalowaniem; wymagałoby to zmiany
+w `python/policz_wskazniki.py`, zakresów trendu w `docs/PLAN.md` i ponownego uruchomienia wszystkich skryptów.
