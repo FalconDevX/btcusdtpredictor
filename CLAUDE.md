@@ -1,4 +1,4 @@
-# Instrukcje dla Claude
+﻿# Instrukcje dla Claude
 
 To repo zespołowego projektu zaliczeniowego (3 osoby) z przedmiotu „Inżynieria wiedzy i systemy ekspertowe”:
 rozmyty system wspomagania decyzji dla BTC/USDT, zbudowany jako hybryda ANFIS + Mamdani.
@@ -49,7 +49,7 @@ rozmyty system wspomagania decyzji dla BTC/USDT, zbudowany jako hybryda ANFIS + 
   Wskaźniki wczytuje z pliku policzonego w Pythonie. Szczegóły niżej.
 
 - `prezentacja/` — prezentacja na szablonie prowadzącej. `zbuduj_prezentacje.py` tworzy plik
-  `Prezentacja_FIS_BTCUSDT.pptx` (15 slajdów), a `generuj_grafiki.py` rysuje schemat architektury,
+  `Prezentacja_FIS_BTCUSDT.pptx` (15 slajdów i 6 w dodatku na pytania), a `generuj_grafiki.py` rysuje schemat architektury,
   tabele reguł i wykres błędów. Liczby na slajdach są wpisane w skrypcie: po każdym strojeniu systemu
   trzeba je poprawić i zbudować prezentację ponownie. Na slajdach zostały do uzupełnienia nazwiska
   i podział pracy.

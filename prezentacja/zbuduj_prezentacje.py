@@ -211,7 +211,9 @@ def zbuduj():
           rozmiar=10, kolor=CICHY, odstep=0)
     PRZELICZAJ = True
 
-    s = slajd_tresci(prezentacja, 2, "Inwestor potrzebuje jednej czytelnej wskazówki dziennie", "PROBLEM I ZASTOSOWANIE")
+    licznik = iter(range(2, 100))
+
+    s = slajd_tresci(prezentacja, next(licznik), "Inwestor potrzebuje jednej czytelnej wskazówki dziennie", "PROBLEM I ZASTOSOWANIE")
     karta(s, 0.65, 1.7, 5.85, 5.1, "PROBLEM, UŻYTKOWNIK, DECYZJA", [
         ("Problem", True),
         "Wskaźniki techniczne dają sprzeczne sygnały, a sztywne progi typu „RSI powyżej 70” zmieniają decyzję skokowo.",
@@ -227,7 +229,7 @@ def zbuduj():
         "• Zamiast skoku na jednym progu jest przejście: wynik zmienia się na pewnym odcinku wartości.",
     ], rozmiar=17, kolor_naglowka=MORSKI)
 
-    s = slajd_tresci(prezentacja, 3, "Pięć wskaźników ze świec, jedno wyjście: rekomendacja", "WEJŚCIA I WYJŚCIE", MORSKI)
+    s = slajd_tresci(prezentacja, next(licznik), "Pięć wskaźników ze świec, jedno wyjście: rekomendacja", "WEJŚCIA I WYJŚCIE", MORSKI)
     tabela(s, 0.65, 1.7, [3.1, 1.6, 1.5, 3.9, 1.95], [
         ["Zmienna", "Zakres", "Jednostka", "Jak ją pozyskujemy", "Trafia do"],
         ["RSI z 14 dni", "0 do 100", "punkty", "z cen zamknięcia", "Mamdani"],
@@ -242,18 +244,18 @@ def zbuduj():
           "Dane: 2525 świec dziennych BTC/USDT z publicznego API giełdy Binance, od 1 stycznia 2020 do 29 listopada 2026, bez luk. "
           "Wszystkie wejścia są obserwowalne: liczymy je wprost z cen i wolumenu.", rozmiar=12, kolor=SZARY)
 
-    s = slajd_tresci(prezentacja, 4, "ANFIS przewiduje zmienność, Mamdani wydaje rekomendację", "TYP I ARCHITEKTURA FIS", FIOLET)
+    s = slajd_tresci(prezentacja, next(licznik), "ANFIS przewiduje zmienność, Mamdani wydaje rekomendację", "TYP I ARCHITEKTURA FIS", FIOLET)
     prostokat(s, 0.65, 1.7, 12.05, 3.6, BIALY, zaokraglony=True)
     obraz(s, GRAFIKI / "architektura.png", 0.9, 1.8, 11.55, 3.4)
     kolumny = [
         ("Mamdani", "Wiedza o rynku jest opisowa, a wynik ma dać się przeczytać i uzasadnić."),
-        ("ANFIS", "Zmienności nie opiszemy regułami z głowy, ale grupuje się ona w czasie, więc da się jej nauczyć z danych."),
-        ("Połączenie", "Prognoza ANFIS jest trzecim wejściem systemu Mamdani."),
+        ("ANFIS", "Kierunku ceny nie da się przewidzieć, ale zmienność tak: nerwowe dni przychodzą seriami, więc model uczy się jej z danych."),
+        ("Połączenie", "Prognoza zmienności na jutro jest trzecim wejściem systemu Mamdani i uruchamia reguły ostrożności."),
     ]
     for nr, (naglowek, zdanie) in enumerate(kolumny):
         tekst(s, 0.65 + nr * 4.1, 5.5, 3.85, 1.5, [(naglowek, True), zdanie], rozmiar=14, odstep=4)
 
-    s = slajd_tresci(prezentacja, 5, "Trzy zbiory na zmienną: dwa trapezy i trójkąt", "ZMIENNE LINGWISTYCZNE I ZBIORY", ZIELEN)
+    s = slajd_tresci(prezentacja, next(licznik), "Trzy zbiory na zmienną: dwa trapezy i trójkąt", "ZMIENNE LINGWISTYCZNE I ZBIORY", ZIELEN)
     prostokat(s, 0.65, 1.7, 7.6, 5.1, BIALY, zaokraglony=True)
     obraz(s, WYKRESY / "funkcje_przynaleznosci.png", 0.8, 1.85, 7.3, 4.8)
     karta(s, 8.55, 1.7, 4.15, 5.1, "PARAMETRY FUNKCJI", [
@@ -267,7 +269,7 @@ def zbuduj():
         "sprzedaj [−100 −100 −60 −10], trzymaj [−40 0 40], kup [10 60 100 100]",
     ], rozmiar=12, kolor_naglowka=ZIELEN)
 
-    s = slajd_tresci(prezentacja, 6, "ANFIS: dwa dzwony na wejście i 8 reguł z wzorem liniowym", "BLOK ANFIS", FIOLET)
+    s = slajd_tresci(prezentacja, next(licznik), "ANFIS: dwa dzwony na wejście i 8 reguł z wzorem liniowym", "ZMIENNE LINGWISTYCZNE I ZBIORY", FIOLET)
     prostokat(s, 0.65, 1.7, 12.05, 3.0, BIALY, zaokraglony=True)
     obraz(s, WYKRESY / "anfis_dzwony.png", 0.8, 1.78, 11.75, 2.85)
     karta(s, 0.65, 4.9, 3.85, 1.9, "ZBIORY", [
@@ -280,16 +282,16 @@ def zbuduj():
         "Hybrydowe: wzory metodą najmniejszych kwadratów, zbiory gradientem. 60 epok, wybór po błędzie walidacyjnym.",
     ], rozmiar=12, kolor_naglowka=FIOLET)
 
-    s = slajd_tresci(prezentacja, 7, "27 reguł: trend prowadzi, RSI koryguje, zmienność hamuje", "ROZMYTA BAZA WIEDZY")
+    s = slajd_tresci(prezentacja, next(licznik), "27 reguł: trend prowadzi, RSI koryguje, zmienność hamuje", "ROZMYTA BAZA WIEDZY")
     prostokat(s, 0.65, 1.7, 12.05, 3.75, BIALY, zaokraglony=True)
     obraz(s, GRAFIKI / "baza_regul.png", 0.9, 1.8, 11.55, 3.55)
     tekst(s, 0.65, 5.6, 12.05, 1.4, [
         "Przykład: JEŻELI RSI jest wyprzedany I trend jest wzrostowy I zmienność jest niska TO rekomendacja jest kup.",
         "Operatory: I = minimum, implikacja = minimum, agregacja = maksimum, wyostrzanie = środek ciężkości.",
-        "Źródło wiedzy: zasady analizy technicznej (podążanie za trendem, RSI jako sygnał wykupienia i wyprzedania).",
+        "Źródło wiedzy: zasady analizy technicznej (podążanie za trendem, RSI jako sygnał wykupienia i wyprzedania, ostrożność przy dużej zmienności).",
     ], rozmiar=13, odstep=5)
 
-    s = slajd_tresci(prezentacja, 8, "Python liczy wskaźniki, MATLAB buduje i uczy system", "IMPLEMENTACJA I DEMO", MORSKI)
+    s = slajd_tresci(prezentacja, next(licznik), "Python liczy wskaźniki, MATLAB buduje i uczy system", "IMPLEMENTACJA I DEMO", MORSKI)
     karta(s, 0.65, 1.7, 5.85, 5.1, "ŚRODOWISKO I PLIKI", [
         "Python 3 (bez dodatkowych bibliotek) oraz MATLAB R2026b z Fuzzy Logic Toolbox.",
         ("policz_wskazniki.py", True), "liczy wskaźniki ze świec dziennych",
@@ -302,10 +304,11 @@ def zbuduj():
         "2. Otwieramy rekomendacja_btc.fis w Fuzzy Logic Designer i zmieniamy wejścia w podglądzie reguł.",
         "3. Uruchamiamy demo_anfis: uczenie i błąd prognozy.",
         "4. Uruchamiamy demo_hybryda: rekomendacja układu ANFIS + Mamdani na dziś.",
+        "Wykresy obracamy i przybliżamy po otwarciu: pokaz_wykresy.",
         "Kod i dane: github.com/FalconDevX/btcusdtpredictor",
-    ], rozmiar=16, kolor_naglowka=MORSKI)
+    ], rozmiar=15, kolor_naglowka=MORSKI)
 
-    s = slajd_tresci(prezentacja, 9, "Sześć scenariuszy, każdy z oczekiwaną rekomendacją", "SCENARIUSZE WNIOSKOWANIA", ZIELEN)
+    s = slajd_tresci(prezentacja, next(licznik), "Sześć scenariuszy, każdy z oczekiwaną rekomendacją", "SCENARIUSZE WNIOSKOWANIA", ZIELEN)
     tabela(s, 0.65, 1.7, [4.6, 1.1, 1.3, 1.6, 1.75, 1.7], [
         ["Scenariusz", "RSI", "Trend", "Zmienność", "Rekomendacja", "Odczyt"],
         ["Dołek w trendzie wzrostowym", "25", "+12%", "2,0%", "+64,6", "kup"],
@@ -320,7 +323,7 @@ def zbuduj():
         "Odczyt słowny: powyżej +25 „kup”, poniżej −25 „sprzedaj”, pomiędzy „trzymaj” (progi umowne).",
     ], rozmiar=12, kolor=SZARY, odstep=4)
 
-    s = slajd_tresci(prezentacja, 10, "Płaskie strefy decyzji i strome przejścia między nimi", "ANALIZA TRENDÓW", FIOLET)
+    s = slajd_tresci(prezentacja, next(licznik), "Płaskie strefy decyzji i strome przejścia między nimi", "ANALIZA TRENDÓW", FIOLET)
     prostokat(s, 0.65, 1.7, 12.05, 4.25, BIALY, zaokraglony=True)
     obraz(s, WYKRESY / "powierzchnie.png", 0.8, 1.8, 11.75, 4.05)
     tekst(s, 0.65, 6.1, 12.05, 0.9, [
@@ -328,60 +331,60 @@ def zbuduj():
         "Trzecie wejście jest na każdym wykresie stałe: RSI 50, trend 0%, zmienność 3%.",
     ], rozmiar=12, kolor=SZARY, odstep=4)
 
-    s = slajd_tresci(prezentacja, 11, "System kupuje z opóźnieniem i prawie nie sprzedaje", "SYMULACJA W CZASIE", MORSKI)
-    prostokat(s, 0.65, 1.7, 8.4, 5.1, BIALY, zaokraglony=True)
-    obraz(s, WYKRESY / "symulacja_w_czasie.png", 0.8, 1.85, 8.1, 4.8)
-    karta(s, 9.35, 1.7, 3.35, 5.1, "CO WIDAĆ", [
-        "Ostatni rok: „kup” w 47 dniach, „sprzedaj” w żadnym.",
-        "„Kup” pada po wzrostach: dzień po szczycie 14.01 i jeszcze w trakcie spadków w czerwcu i listopadzie.",
-        "Powód: trend liczymy ze średniej z 50 dni. Cała historia: kup 21%, trzymaj 77%, sprzedaj 2%.",
-    ], rozmiar=13, kolor_naglowka=MORSKI)
-
-    s = slajd_tresci(prezentacja, 12, "ANFIS bije prognozy naiwne, ale uczenie nic nie daje", "OCENA BLOKU ANFIS", FIOLET)
+    s = slajd_tresci(prezentacja, next(licznik), "ANFIS bije prognozy naiwne, ale uczenie nic nie daje", "OCENA BLOKU ANFIS", FIOLET)
     prostokat(s, 0.65, 1.7, 5.9, 4.1, BIALY, zaokraglony=True)
     obraz(s, GRAFIKI / "bledy_prognozy.png", 0.8, 1.85, 5.6, 3.8)
     prostokat(s, 6.8, 1.7, 5.9, 4.1, BIALY, zaokraglony=True)
     obraz(s, WYKRESY / "anfis_przebieg_uczenia.png", 6.95, 1.85, 5.6, 3.8)
     tekst(s, 0.65, 5.95, 12.05, 1.1, [
         "Podział w czasie, bez losowania: 1732 dni uczących, 371 walidacyjnych, 372 testowe (ostatni rok).",
-        "Błąd 1,86 jest niższy niż w prognozach naiwnych (2,19 i 1,98), ale minimalnie wyższy niż w regresji liniowej (1,84).",
-        "Najlepsza jest epoka 1 z 60: błąd uczący stoi w miejscu, a walidacyjny powoli rośnie.",
+        "Błąd 1,86 jest niższy niż w prognozach naiwnych (2,19 i 1,98), ale minimalnie wyższy niż w regresji liniowej (1,84): zależność jest prawie liniowa.",
+        "Najlepsza jest epoka 1 z 60: już pierwsze dopasowanie metodą najmniejszych kwadratów jest najlepsze, dalsze uczenie tylko dopasowuje się do szumu.",
     ], rozmiar=12, kolor=SZARY, odstep=4)
 
-    s = slajd_tresci(prezentacja, 13, "Prognoza ANFIS zmienia decyzję w 10 z 372 dni", "OCENA POPRAWNOŚCI")
+    s = slajd_tresci(prezentacja, next(licznik), "System kupuje z opóźnieniem i prawie nie sprzedaje", "SYMULACJA W CZASIE", MORSKI)
+    prostokat(s, 0.65, 1.7, 8.4, 5.1, BIALY, zaokraglony=True)
+    obraz(s, WYKRESY / "symulacja_w_czasie.png", 0.8, 1.85, 8.1, 4.8)
+    karta(s, 9.35, 1.7, 3.35, 5.1, "CO WIDAĆ", [
+        "Ostatni rok: „kup” w 47 dniach, „sprzedaj” w żadnym.",
+        "„Kup” pada po wzrostach: dzień po szczycie 14.01 i jeszcze w trakcie spadków w czerwcu i listopadzie.",
+        "Powód: trend liczymy ze średniej z 50 dni, która spóźnia się za ceną. Cała historia: kup 21%, trzymaj 77%, sprzedaj 2%.",
+    ], rozmiar=13, kolor_naglowka=MORSKI)
+
+    s = slajd_tresci(prezentacja, next(licznik), "Prognoza ANFIS zmienia decyzję w 10 z 372 dni", "OCENA POPRAWNOŚCI")
     prostokat(s, 0.65, 1.7, 8.4, 5.1, BIALY, zaokraglony=True)
     obraz(s, WYKRESY / "hybryda_porownanie.png", 0.8, 1.85, 8.1, 4.8)
     karta(s, 9.35, 1.7, 3.35, 5.1, "CO WIDAĆ", [
-        "Z ANFIS i bez niego rekomendacja różni się średnio o 1,5 punktu.",
+        "Z ANFIS i bez niego rekomendacja różni się średnio o 1,5 punktu; białe kółka to dni z inną decyzją.",
         "ANFIS najczęściej łagodzi „sprzedaj”, gdy przewiduje spokojniejszy rynek.",
         "Portfel ze 100: 62,1 z ANFIS, 61,7 bez, 70,1 przy „kup i trzymaj”.",
         "Działa: 6 z 6 scenariuszy, ANFIS lepszy od prognoz naiwnych.",
-    ], rozmiar=14, kolor_naglowka=MORSKI)
+    ], rozmiar=13, kolor_naglowka=MORSKI)
 
-    s = slajd_tresci(prezentacja, 14, "Strojenie: co zmieniliśmy i z jakim efektem", "STROJENIE", FIOLET)
+    s = slajd_tresci(prezentacja, next(licznik), "Strojenie: co zmieniliśmy i z jakim efektem", "STROJENIE", FIOLET)
     tabela(s, 0.65, 1.7, [4.9, 7.15], [
         ["Zmiana", "Efekt"],
         ["Reguła „RSI neutralny i trend spadkowy”: sprzedaj tylko przy wysokiej zmienności",
-         "„sprzedaj” w 4% dni zamiast 15%; po nim cena średnio spada (−0,8% w 30 dni), wcześniej rosła"],
+         "„sprzedaj” w 4% dni zamiast 15%; po nim cena średnio spada (−0,8% w 30 dni), wcześniej rosła. Zostaje w systemie."],
         ["ANFIS: 3 zbiory na wejście i dłuższe uczenie",
          "przeuczenie: błąd testowy 1,87–2,37 zamiast 1,86, więc zostały 2 zbiory i 8 reguł"],
-        ["ANFIS przewiduje zmienność na tydzień zamiast na jutro (test)",
-         "błąd 1,27 wobec 1,38 dla średniej z 14 dni; uczenie działa (najlepsza epoka 56 zamiast 1)"],
-        ["Reguły bez ograniczeń: kupuj i sprzedawaj według trendu (test)",
-         "sprzedaje na dołkach; portfel 2020–2026: 284 zamiast 512 (kup i trzymaj 619)"],
-    ], rozmiar=12, wys_wiersza=0.52)
-    karta(s, 0.65, 4.6, 12.05, 2.2, "WNIOSEK", [
-        "Prognoza zmienności na tydzień jest wyraźnie lepsza, ale prawie nie zmienia decyzji systemu.",
-        "Problemem nie są ograniczenia w regułach, tylko spóźniony trend: po zdjęciu hamulców system sprzedaje na dołkach i wynik się pogarsza.",
-        "Następny krok: szybsza średnia w trendzie (np. 20 dni zamiast 50).",
-    ], rozmiar=13, kolor_naglowka=FIOLET)
+        ["Test: ANFIS przewiduje zmienność na tydzień zamiast na jutro",
+         "lepsza prognoza i działające uczenie, ale decyzje prawie bez zmian (dodatek, slajd 19)"],
+        ["Test: reguły bez ograniczeń, kupuj i sprzedawaj według trendu",
+         "sprzedaje na dołkach, wynik 2020–2026 gorszy: 284 zamiast 512 (dodatek, slajd 20)"],
+        ["Test: trend ze średniej z 10, 20 lub 30 dni zamiast 50",
+         "wynik zależy od okresu; żaden wariant nie bije „kup i trzymaj” na całej historii (dodatek, slajd 21)"],
+    ], rozmiar=12, wys_wiersza=0.72)
+    tekst(s, 0.65, 6.3, 12.05, 0.6,
+          "Każdą zmianę i jej efekt opisuje docs/STROJENIE.md. Testy nie zmieniają głównego systemu: osobne skrypty test_*.m w folderze matlab.",
+          rozmiar=12, kolor=SZARY)
 
-    s = slajd_tresci(prezentacja, 15, "Uzasadnialne reguły dają czytelną rekomendację", "WNIOSKI I PODZIAŁ PRACY", ZIELEN)
+    s = slajd_tresci(prezentacja, next(licznik), "Uzasadnialne reguły dają czytelną rekomendację", "WNIOSKI I PODZIAŁ PRACY", ZIELEN)
     prostokat(s, 0.65, 1.7, 5.85, 2.55, BIALY, zaokraglony=True)
     obraz(s, WYKRESY / "ocena_strategii.png", 0.75, 1.75, 5.65, 2.45)
     karta(s, 0.65, 4.45, 5.85, 2.35, "NAJWAŻNIEJSZY WNIOSEK", [
         "Każdą decyzję da się wytłumaczyć regułą, ale rady systemu nie pokonały „kup i trzymaj” (62 wobec 70 ze 100 w roku testowym).",
-        "Ulepszenie: szybszy trend (np. średnia z 20 dni). System wspiera decyzję, nie jest poradą inwestycyjną.",
+        "Testy szybszego trendu i reguł bez ograniczeń pokazały, że same wskaźniki ceny nie wystarczą. System wspiera decyzję, nie jest poradą inwestycyjną.",
     ], rozmiar=12, kolor_naglowka=ZIELEN)
     karta(s, 6.85, 1.7, 5.85, 5.1, "PODZIAŁ PRACY", [
         *[f"{osoba}: [zakres odpowiedzialności]" for osoba in
@@ -389,6 +392,62 @@ def zbuduj():
         ("Narzędzia generatywne", True),
         "Claude (Anthropic): pisanie i debugowanie kodu, wykresy, redakcja materiałów. Zespół sprawdził wyniki i odpowiada za całość.",
     ], rozmiar=16, kolor_naglowka=MORSKI)
+
+    s = slajd_tresci(prezentacja, next(licznik), "Każdy wskaźnik to prosty wzór na cenach i wolumenie", "DODATEK: WSKAŹNIKI", MORSKI)
+    prostokat(s, 0.65, 1.7, 12.05, 4.35, BIALY, zaokraglony=True)
+    obraz(s, GRAFIKI / "wskazniki.png", 0.8, 1.8, 11.75, 4.15)
+    tekst(s, 0.65, 6.2, 12.05, 0.8, [
+        "Wszystkie wejścia są względne (procent ceny, krotność średniej), więc mają podobny zakres w 2020 i w 2026 roku, choć cena BTC wzrosła kilkukrotnie.",
+        "Wskaźniki liczy python/policz_wskazniki.py i zapisuje do data/wskazniki_1d.csv.",
+    ], rozmiar=12, kolor=SZARY, odstep=4)
+
+    s = slajd_tresci(prezentacja, next(licznik), "Czego nauczył się ANFIS: prognoza rośnie z dzisiejszą zmiennością", "DODATEK: BLOK ANFIS", FIOLET)
+    prostokat(s, 0.65, 1.7, 7.6, 5.1, BIALY, zaokraglony=True)
+    obraz(s, WYKRESY / "anfis_powierzchnia.png", 0.8, 1.85, 7.3, 4.8)
+    karta(s, 8.55, 1.7, 4.15, 5.1, "JAK CZYTAĆ", [
+        "Oś pionowa to prognoza zakresu dnia na jutro, wolumen jest stały.",
+        "Tam, gdzie są dane (zakres dziś bliski średniej), prognoza rośnie razem z oboma wejściami: po nerwowych dniach przychodzą nerwowe dni.",
+        "W rogach, gdzie danych nie ma, wzory liniowe dają bzdury, nawet −40%. Dlatego wejścia przycinamy do zakresu z uczenia, a prognozę do 0–15%.",
+    ], rozmiar=13, kolor_naglowka=FIOLET)
+
+    s = slajd_tresci(prezentacja, next(licznik), "Prognoza trafia w poziom zmienności, nie w pojedyncze skoki", "DODATEK: BLOK ANFIS", FIOLET)
+    prostokat(s, 0.65, 1.7, 12.05, 3.95, BIALY, zaokraglony=True)
+    obraz(s, WYKRESY / "anfis_prognoza_test.png", 0.8, 1.8, 11.75, 3.75)
+    tekst(s, 0.65, 5.85, 12.05, 1.2, [
+        "Ostatni rok, którego model nie widział przy uczeniu. Prognoza (złota) idzie za poziomem zmienności: rośnie w nerwowych okresach, spada w spokojnych.",
+        "Pojedynczych skoków nie przewiduje (luty: 17,5% w rzeczywistości, prognoza do 10%) i reaguje na nie dopiero następnego dnia.",
+        "Zakres jednego dnia to w dużej części szum, dlatego błąd nie może spaść dużo niżej.",
+    ], rozmiar=12, kolor=SZARY, odstep=4)
+
+    s = slajd_tresci(prezentacja, next(licznik), "Test: prognoza na tydzień jest lepsza, decyzje prawie te same", "DODATEK: TESTY STROJENIA", FIOLET)
+    prostokat(s, 0.65, 1.7, 12.05, 3.95, BIALY, zaokraglony=True)
+    obraz(s, WYKRESY / "test_horyzont_7.png", 0.8, 1.8, 11.75, 3.75)
+    tekst(s, 0.65, 5.85, 12.05, 1.2, [
+        "Cel ANFIS: średni zakres dnia w najbliższych 7 dniach. Błąd 1,27 wobec 1,38 dla średniej z 14 dni i 1,28 dla regresji, więc ANFIS wygrywa z regresją.",
+        "Uczenie zaczyna działać: najlepsza epoka 56 zamiast 1. Decyzja zmienia się jednak tylko w 15 dniach z 371.",
+        "Portfel przy decyzji raz w tygodniu zależy od dnia startu (63–83 ze 100), więc z jednego roku nie da się go uczciwie ocenić.",
+    ], rozmiar=12, kolor=SZARY, odstep=4)
+
+    s = slajd_tresci(prezentacja, next(licznik), "Test: bez hamulców system sprzedaje na dołkach", "DODATEK: TESTY STROJENIA", FIOLET)
+    prostokat(s, 0.65, 1.7, 7.6, 5.1, BIALY, zaokraglony=True)
+    obraz(s, WYKRESY / "test_bez_ograniczen.png", 0.8, 1.85, 7.3, 4.8)
+    karta(s, 8.55, 1.7, 4.15, 5.1, "CO SPRAWDZILIŚMY", [
+        "Jedna symetryczna tabela reguł dla każdej zmienności: trend wzrostowy kup, spadkowy sprzedaj, RSI przesuwa decyzję.",
+        "„Sprzedaj” w 15% dni zamiast 2%, ale fioletowe kropki leżą na dołkach: luty–marzec i czerwiec–lipiec.",
+        "Ostatni rok: 63,4 wobec 62,1. Lata 2020–2026: 284 wobec 512 (kup i trzymaj 619).",
+    ], rozmiar=13, kolor_naglowka=FIOLET)
+
+    s = slajd_tresci(prezentacja, next(licznik), "Test: szybszy trend wygrywa jeden rok, przegrywa całą historię", "DODATEK: TESTY STROJENIA", FIOLET)
+    prostokat(s, 0.65, 1.7, 7.6, 5.1, BIALY, zaokraglony=True)
+    obraz(s, WYKRESY / "test_trend.png", 0.8, 1.85, 7.3, 4.8)
+    karta(s, 8.55, 1.7, 4.15, 5.1, "PORTFEL ZE 100", [
+        ("Ostatni rok / 2020–2026", True),
+        "średnia z 10 dni: 76,7 / 91",
+        "z 30 dni, skalowana: 67,3 / 617",
+        "z 50 dni (obecna): 62,1 / 512",
+        "kup i trzymaj: 70,1 / 619",
+        "Szybki trend pomógł w spadkowym roku, ale w latach wzrostów ciągle wyrzucał z rynku.",
+    ], rozmiar=13, kolor_naglowka=FIOLET)
 
     prezentacja.save(str(WYNIK))
     print("Zapisano", WYNIK, "- slajdów:", len(prezentacja.slides))
