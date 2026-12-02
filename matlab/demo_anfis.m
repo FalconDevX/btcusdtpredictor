@@ -1,13 +1,3 @@
-% DEMO_ANFIS  Uczy blok ANFIS i ocenia go na danych testowych.
-%
-% Wyuczony system zapisuje do zmiennosc_anfis.fis. Z niego korzysta demo_hybryda,
-% ktore laczy ANFIS z systemem Mamdani.
-%
-% Uruchomienie: otworz folder "matlab" w MATLAB-ie i wpisz  demo_anfis
-% Wymaga Fuzzy Logic Toolbox.
-%
-% Wykresy zapisuja sie do folderu matlab/wykresy (do wklejenia na slajdy).
-
 clear; close all; clc;
 
 folder = fileparts(mfilename('fullpath'));
@@ -16,7 +6,6 @@ if ~exist(folderWykresow, 'dir'), mkdir(folderWykresow); end
 
 rmse = @(prognoza, prawda) sqrt(mean((prognoza - prawda) .^ 2));
 
-%% 1. Dane i uczenie
 D = przygotuj_dane_anfis();
 fprintf('Dane: %d dni uczacych, %d walidacyjnych, %d testowych.\n', ...
     size(D.uczace, 1), size(D.walidacyjne, 1), size(D.testowe, 1));
@@ -27,7 +16,6 @@ writeFIS(anfisFis, fullfile(folder, 'zmiennosc_anfis.fis'));
 [~, najlepszaEpoka] = min(przebieg.bladWalidacyjny);
 fprintf('Najmniejszy blad walidacyjny w epoce %d z %d.\n\n', najlepszaEpoka, numel(przebieg.bladWalidacyjny));
 
-%% 2. Przebieg uczenia: blad uczacy i walidacyjny
 figure('Name', 'Przebieg uczenia', 'Position', [100 100 900 450]);
 plot(przebieg.bladUczacy, 'LineWidth', 1.5); hold on;
 plot(przebieg.bladWalidacyjny, 'LineWidth', 1.5);
@@ -38,7 +26,6 @@ title('Uczenie ANFIS');
 grid on;
 zapisz_wykres(fullfile(folderWykresow, 'anfis_przebieg_uczenia.png'));
 
-%% 3. Funkcje przynaleznosci przed uczeniem i po nim
 figure('Name', 'Funkcje przynaleznosci ANFIS', 'Position', [100 100 1300 600]);
 for i = 1:3
     subplot(2, 3, i);
@@ -52,15 +39,12 @@ for i = 1:3
 end
 zapisz_wykres(fullfile(folderWykresow, 'anfis_funkcje_przynaleznosci.png'));
 
-%% 4. Ocena na danych testowych
-% Dane testowe to najnowsze 15% dni. Model nie widzial ich ani w uczeniu, ani w walidacji.
 wejsciaTest = D.testowe(:, 1:3);
 prawda = D.testowe(:, 4);
 prognoza = evalfis(anfisFis, wejsciaTest);
 
-% Punkty odniesienia, ktore nie wymagaja zadnego modelu:
-naiwnaDzis = wejsciaTest(:, 1);      % "jutro bedzie tak jak dzis"
-naiwnaSrednia = wejsciaTest(:, 2);   % "jutro bedzie tak jak srednio przez ostatnie 14 dni"
+naiwnaDzis = wejsciaTest(:, 1);
+naiwnaSrednia = wejsciaTest(:, 2);
 
 wyniki = table( ...
     ["ANFIS"; "jutro = dzis"; "jutro = srednia z 14 dni"], ...
@@ -84,7 +68,6 @@ title('Prognoza zmienności na danych testowych');
 grid on;
 zapisz_wykres(fullfile(folderWykresow, 'anfis_prognoza_test.png'));
 
-%% 5. Powierzchnia wyuczonego modelu
 figure('Name', 'Powierzchnia ANFIS', 'Position', [100 100 700 500]);
 gensurf(anfisFis, gensurfOptions('InputIndex', [1 2]));
 xlabel(D.opisyWejsc{1}); ylabel(D.opisyWejsc{2}); zlabel('prognoza zakresu jutro [% ceny]');
@@ -93,3 +76,4 @@ zapisz_wykres(fullfile(folderWykresow, 'anfis_powierzchnia.png'));
 
 fprintf('Wykresy zapisane w: %s\n', folderWykresow);
 fprintf('Polaczenie z systemem Mamdani: uruchom demo_hybryda.\n');
+

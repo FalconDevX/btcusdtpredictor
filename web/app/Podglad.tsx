@@ -18,8 +18,6 @@ import {
   type Wskazniki,
 } from "@/lib/wskazniki";
 
-// ---------- Pomocnicze: formatowanie ----------
-
 const MIESIACE = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 function liczba(n: number, miejsca = 0) {
@@ -37,8 +35,6 @@ function wolumenKrotko(v: number) {
   if (v >= 1e6) return `${liczba(v / 1e6, v % 1e6 === 0 ? 0 : 1)}M`;
   return v >= 1000 ? `${liczba(v / 1000, v % 1000 === 0 ? 0 : 1)}k` : liczba(v);
 }
-
-// ---------- Pomocnicze: skale i podziałki ----------
 
 function tickiLiniowe(min: number, max: number, ile = 5) {
   const surowyKrok = (max - min) / ile;
@@ -85,12 +81,10 @@ function tickiDat(dane: Swieca[], maks: number) {
   return kandydaci.filter((_, k) => k % coKtory === 0);
 }
 
-// ---------- Łączenie świec dziennych w tygodniowe lub miesięczne ----------
-
 type SwiecaWykresu = Swieca & { etykieta?: string; w?: Wskazniki };
 type Okres = "dzien" | "tydzien" | "miesiac";
 
-const MAKS_SWIEC = 200; // więcej świec na wykresie zlewa się w plamę
+const MAKS_SWIEC = 200;
 
 function dobierzOkres(liczbaDni: number): Okres {
   if (liczbaDni <= MAKS_SWIEC) return "dzien";
@@ -100,7 +94,6 @@ function dobierzOkres(liczbaDni: number): Okres {
 
 function polaczSwiece(dane: SwiecaWykresu[], okres: Okres): SwiecaWykresu[] {
   if (okres === "dzien") return dane;
-  // Tydzień liczymy od poniedziałku (1 stycznia 1970 był czwartkiem, stąd przesunięcie o 3 dni).
   const klucz = (s: Swieca) =>
     okres === "miesiac"
       ? s.d.slice(0, 7)
@@ -108,7 +101,7 @@ function polaczSwiece(dane: SwiecaWykresu[], okres: Okres): SwiecaWykresu[] {
   const wynik: SwiecaWykresu[] = [];
   let ostatniKlucz = "";
   let ostatniDzien = "";
-  let sumaWolumenu = 0; // do średniego wolumenu względnego w okresie
+  let sumaWolumenu = 0;
   let dniZWolumenem = 0;
   for (const s of dane) {
     const k = klucz(s);
@@ -119,13 +112,11 @@ function polaczSwiece(dane: SwiecaWykresu[], okres: Okres): SwiecaWykresu[] {
       dniZWolumenem = 0;
     } else {
       const w = wynik[wynik.length - 1];
-      w.h = Math.max(w.h, s.h); // maksimum okresu
-      w.l = Math.min(w.l, s.l); // minimum okresu
-      w.c = s.c; // zamknięcie ostatniego dnia
-      w.v += s.v; // wolumen się sumuje
+      w.h = Math.max(w.h, s.h);
+      w.l = Math.min(w.l, s.l);
+      w.c = s.c;
+      w.v += s.v;
     }
-    // Wskaźniki świecy tygodniowej lub miesięcznej: stan z ostatniego dnia okresu.
-    // Wyjątek to wolumen względny, który uśredniamy, bo pojedynczy dzień (np. niedziela) bywa nietypowy.
     if (s.w) {
       if (s.w.wol !== null) {
         sumaWolumenu += s.w.wol;
@@ -163,10 +154,8 @@ function useSzerokosc<T extends HTMLElement>() {
 }
 
 const MARGINES = { l: 78, p: 16, g: 12, d: 26 };
-const SZER_PANELU_OSI = 64; // panel osi ceny po lewej
-const X_ETYKIET = 54; // prawa krawędź etykiet osi pionowej
-
-// ---------- Wykres ceny: świece albo linia zamknięcia ----------
+const SZER_PANELU_OSI = 64;
+const X_ETYKIET = 54;
 
 function WykresCeny({
   dane,
@@ -183,7 +172,7 @@ function WykresCeny({
   log: boolean;
   wskazany: number | null;
   onWskaz: (i: number | null) => void;
-  liczbaDni: number; // ile dni obejmuje widoczny zakres
+  liczbaDni: number;
   onPrzybliz: (wspolczynnik: number, kotwica: number) => void;
   onPrzesun: (dni: number) => void;
   onCalyZakres: () => void;
@@ -193,7 +182,6 @@ function WykresCeny({
   const svgRef = useRef<SVGSVGElement>(null);
   const ciagniecie = useRef<{ x: number; reszta: number } | null>(null);
   const [chwyt, ustawChwyt] = useState(false);
-  // Rozciągnięcie osi ceny: 1 = dopasowana do danych, mniej = rozciągnięta, więcej = ściśnięta.
   const [skalaY, ustawSkaleY] = useState(1);
   const ciagniecieOsi = useRef<number | null>(null);
   const idPola = useId();
@@ -204,16 +192,14 @@ function WykresCeny({
   const poleW = Math.max(10, W - MARGINES.l - MARGINES.p);
   const poleH = H - MARGINES.g - MARGINES.d;
   const krok = poleW / n;
-  const swiecowy = krok >= 2.5; // na bardzo wąskim ekranie świece zastępuje linia
+  const swiecowy = krok >= 2.5;
 
-  // Zdarzenie kółka podpinamy ręcznie, bo tylko wtedy da się zatrzymać przewijanie strony.
   useEffect(() => {
     const svg = svgRef.current;
     if (!svg) return;
     function kolko(e: WheelEvent) {
       e.preventDefault();
       const pole = svg!.getBoundingClientRect();
-      // Kursor nad panelem osi ceny: kółko rozciąga i ściska oś pionową.
       if (e.clientX - pole.left < SZER_PANELU_OSI + 6) {
         ustawSkaleY((stara) =>
           Math.min(8, Math.max(0.1, stara * Math.exp(e.deltaY * 0.0015))),
@@ -254,7 +240,6 @@ function WykresCeny({
     };
   }, [dane, log]);
 
-  // Oś liczymy w przestrzeni skali (zwykłej albo logarytmicznej) i rozciągamy wokół jej środka.
   const f = (v: number) => (log ? Math.log(v) : v);
   const odwrotnaF = (u: number) => (log ? Math.exp(u) : u);
   const srodek = (f(min) + f(max)) / 2;
@@ -268,7 +253,6 @@ function WykresCeny({
   const widoczneMin = odwrotnaF(fDol);
   const widoczneMax = odwrotnaF(fGora);
   const tickiLogarytmiczne = log ? tickiLog(widoczneMin, widoczneMax) : [];
-  // Przy mocno rozciągniętej osi logarytmicznej okrągłych wartości jest za mało, więc bierzemy zwykłe.
   const tickiY = (
     tickiLogarytmiczne.length >= 3
       ? tickiLogarytmiczne
@@ -284,7 +268,6 @@ function WykresCeny({
         .join("");
   const szerKorpusu = Math.max(1, Math.min(krok - 2, 14));
 
-  // Średnia z 50 dni: rysujemy tylko tam, gdzie ma pełne okno danych.
   let sciezkaSredniej = "";
   let ciagla = false;
   dane.forEach((s, i) => {
@@ -319,7 +302,6 @@ function WykresCeny({
           </clipPath>
         </defs>
 
-        {/* Panel osi ceny: kółko lub przeciągnięcie w pionie zmienia skalę, dwuklik ją przywraca. */}
         <rect
           className="panel-osi"
           x={0}
@@ -438,7 +420,6 @@ function WykresCeny({
           onPointerMove={(e) => {
             const c = ciagniecie.current;
             if (!c) return ruch(e);
-            // Przesunięcie w pikselach przeliczamy na dni; ułamki zbieramy do następnego ruchu.
             c.reszta -= ((e.clientX - c.x) / poleW) * liczbaDni;
             c.x = e.clientX;
             const cale = Math.trunc(c.reszta);
@@ -517,8 +498,6 @@ function WykresCeny({
     </div>
   );
 }
-
-// ---------- Wykres wolumenu ----------
 
 function WykresWolumenu({
   dane,
@@ -605,8 +584,6 @@ function WykresWolumenu({
   );
 }
 
-// ---------- Panel jednego wskaźnika ----------
-
 function WykresWskaznika({
   dane,
   wartosc,
@@ -622,8 +599,8 @@ function WykresWskaznika({
   wartosc: (w: Wskazniki) => number | null;
   min: number;
   max: number;
-  progi: readonly number[]; // granice między strefami, rosnąco
-  strefy: readonly string[]; // nazwy stref od najniższej; o jedną więcej niż progów
+  progi: readonly number[];
+  strefy: readonly string[];
   wskazany: number | null;
   onWskaz: (i: number | null) => void;
   opisDostepnosci: string;
@@ -637,7 +614,6 @@ function WykresWskaznika({
   const poleH = H - gora - dol;
   const krok = poleW / n;
   const x = (i: number) => MARGINES.l + (i + 0.5) * krok;
-  // Wartości spoza zakresu osi rysujemy na jej krawędzi, tak jak przycina je system rozmyty.
   const y = (v: number) => gora + (1 - (Math.min(max, Math.max(min, v)) - min) / (max - min)) * poleH;
 
   let sciezka = "";
@@ -714,8 +690,6 @@ function WykresWskaznika({
   );
 }
 
-// ---------- Przegląd całego pliku z zaznaczonym zakresem ----------
-
 function Przeglad({
   dane,
   od,
@@ -732,7 +706,7 @@ function Przeglad({
     null,
   );
   const H = 96;
-  const BOK = 2; // wąski margines, żeby krawędzie zaznaczenia nie były ucięte
+  const BOK = 2;
   const n = dane.length;
   const poleW = Math.max(10, W - BOK - BOK);
   const gora = 8;
@@ -838,8 +812,6 @@ function Przeglad({
   );
 }
 
-// ---------- Cały podgląd ----------
-
 export default function Podglad({
   swiece,
   kontrole,
@@ -854,7 +826,6 @@ export default function Podglad({
   const [tabelaOtwarta, ustawTabele] = useState(false);
   const [wskaznikiWidoczne, ustawWskazniki] = useState(true);
 
-  // Wskaźniki liczymy raz, na całej historii, i doklejamy do świec.
   const zeWskaznikami = useMemo<SwiecaWykresu[]>(() => {
     const wskazniki = policzWskazniki(swiece);
     return swiece.map((s, i) => ({ ...s, w: wskazniki[i] }));
@@ -879,9 +850,8 @@ export default function Podglad({
     if (a !== -1 && b >= a) wybierz(a, b);
   }
 
-  const MIN_DNI = 14; // najmniejszy zakres, do którego da się przybliżyć
+  const MIN_DNI = 14;
 
-  // Przesuwa widoczny zakres o podaną liczbę dni (ujemna = w lewo), bez zmiany jego długości.
   const przesun = useCallback(
     (dni: number) => {
       ustawWskazany(null);
@@ -893,7 +863,6 @@ export default function Podglad({
     [ostatni],
   );
 
-  // Zmienia długość zakresu. Kotwica (0–1) to miejsce pod kursorem, które zostaje na swoim miejscu.
   const przybliz = useCallback(
     (wspolczynnik: number, kotwica: number) => {
       ustawWskazany(null);
@@ -948,7 +917,6 @@ export default function Podglad({
     miesiac: "monthly",
   }[okres];
 
-  // Proponowany w planie podział chronologiczny: 70% uczenie, 15% walidacja, 15% test.
   const nUcz = Math.floor(n * 0.7);
   const nWal = Math.floor(n * 0.15);
   const podzial = [
@@ -957,7 +925,6 @@ export default function Podglad({
     { nazwa: "Test (15%)", a: nUcz + nWal, b: n - 1 },
   ].filter((p) => p.b >= p.a);
 
-  // Powtarzające się zestawy klas Tailwinda.
   const karta = "min-w-0 rounded-2xl border border-kreska bg-pow p-5";
   const etykieta =
     "font-mono text-[11px] uppercase tracking-[0.16em] text-cichy";
@@ -1296,3 +1263,4 @@ export default function Podglad({
     </>
   );
 }
+

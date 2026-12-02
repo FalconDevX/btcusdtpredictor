@@ -1,24 +1,13 @@
-"""Rysuje po jednym wykresie na wskaznik: jak dziala na prawdziwych danych BTC/USDT.
-
-Wykresy trafiaja do prezentacja/grafiki/wskazniki/ i sa wstawiane na slajdy "jeden wskaznik
-na slajd" w Google Slides. Kolory i czcionka (Montserrat) pasuja do ciemnych slajdow.
-
-Dane: data/btcusdt_1d.csv (swiece) i data/wskazniki_1d.csv (wskazniki z python/policz_wskazniki.py).
-Okresy wybralismy tak, zeby bylo dobrze widac, co pokazuje dany wskaznik.
-
-Uruchomienie z glownego folderu repo:
-    python prezentacja/generuj_przyklady_wskaznikow.py
-
-Wymaga biblioteki matplotlib.
-"""
-
 import csv
+import sys
 from datetime import date
 from pathlib import Path
 
 import matplotlib
 
-matplotlib.use("Agg")
+POKAZ = "--pokaz" in sys.argv
+if not POKAZ:
+    matplotlib.use("Agg")
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 from matplotlib import font_manager
@@ -26,7 +15,6 @@ from matplotlib import font_manager
 REPO = Path(__file__).resolve().parent.parent
 FOLDER = REPO / "prezentacja" / "grafiki" / "wskazniki"
 
-# Kolory slajdow
 TLO = "#141416"
 TEKST = "#ECEBE6"
 CICHY = "#9A988F"
@@ -47,10 +35,7 @@ matplotlib.rcParams["ytick.color"] = CICHY
 matplotlib.rcParams["axes.edgecolor"] = SIATKA
 
 
-# ---------- Dane ----------
-
 def wczytaj():
-    """Zwraca slownik: data -> wiersz ze swieca i wskaznikami."""
     dni = {}
     with open(REPO / "data" / "btcusdt_1d.csv", encoding="utf-8") as f:
         for w in csv.DictReader(f):
@@ -66,7 +51,6 @@ def wczytaj():
 
 
 def srednia_kroczaca(wartosci, okno):
-    """Srednia z ostatnich `okno` wartosci (tak jak w python/policz_wskazniki.py)."""
     wynik = []
     for i in range(len(wartosci)):
         if i < okno - 1:
@@ -77,17 +61,14 @@ def srednia_kroczaca(wartosci, okno):
 
 
 def okres(dni, od, do):
-    """Daty (jako obiekty date) i wiersze z podanego zakresu, wlacznie z koncami."""
     klucze = sorted(k for k in dni if od <= k <= do)
     return [date.fromisoformat(k) for k in klucze], [dni[k] for k in klucze]
 
 
-# ---------- Wspolny wyglad ----------
-
 def nowy_wykres(wysokosci=(3, 2)):
     fig, osie = plt.subplots(len(wysokosci), 1, figsize=(7.2, 4.3), sharex=True, squeeze=False,
                              gridspec_kw={"height_ratios": wysokosci, "hspace": 0.12})
-    osie = list(osie[:, 0])  # zawsze lista osi, takze gdy wykres ma jeden panel
+    osie = list(osie[:, 0])
     fig.patch.set_facecolor(TLO)
     for os_ in osie:
         os_.set_facecolor(TLO)
@@ -99,17 +80,15 @@ def nowy_wykres(wysokosci=(3, 2)):
 
 
 def tysiace(os_):
-    """Opis osi ceny w tysiacach dolarow, np. 95k."""
     os_.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda y, _: f"{y / 1000:.0f}k"))
 
 
 def zapisz(fig, nazwa):
     fig.savefig(FOLDER / f"{nazwa}.png", dpi=200, facecolor=TLO, bbox_inches="tight", pad_inches=0.12)
-    plt.close(fig)
+    if not POKAZ:
+        plt.close(fig)
     print(f"Zapisano {FOLDER / (nazwa + '.png')}")
 
-
-# ---------- Wykresy ----------
 
 def rsi(dni):
     daty, w = okres(dni, "2026-03-01", "2026-08-31")
@@ -129,7 +108,6 @@ def rsi(dni):
     dol.set_ylim(0, 100)
     dol.set_ylabel("RSI")
 
-    # Najnizszy RSI w okresie: zaznaczamy go na obu wykresach.
     i = wartosci.index(min(wartosci))
     dol.scatter([daty[i]], [wartosci[i]], color=ZLOTY, zorder=3)
     gora.scatter([daty[i]], [w[i]["c"]], color=ZLOTY, zorder=3)
@@ -172,8 +150,6 @@ def trend(dni):
 
 
 def zakres_dnia(dni):
-    # Ostatni dzien okresu (5 lutego 2026) ma bardzo duzy zakres. Po prawej zostawiamy puste
-    # miejsce na opis jego skladnikow.
     daty, w = okres(dni, "2026-01-24", "2026-02-05")
     fig, (os_,) = nowy_wykres((1,))
     for d, x in zip(daty, w):
@@ -214,7 +190,6 @@ def zmiennosc(dni):
     dol.set_ylabel("zmienność [%]")
     dol.set_ylim(0, max(wartosci) * 1.15)
 
-    # Okres najspokojniejszy i najbardziej nerwowy.
     i_min = wartosci.index(min(wartosci))
     i_max = wartosci.index(max(wartosci))
     dol.annotate(f"spokojnie: {wartosci[i_min]:.1f}% ceny dziennie".replace(".", ","),
@@ -261,3 +236,6 @@ if __name__ == "__main__":
     zakres_dnia(dane)
     zmiennosc(dane)
     wolumen(dane)
+    if POKAZ:
+        plt.show()
+

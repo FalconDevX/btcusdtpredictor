@@ -134,6 +134,10 @@ Po strojeniu reguły (`docs/STROJENIE.md`) i podłączeniu ANFIS do Mamdaniego (
   20%, 76%, 4%. W latach 2020–2024 ANFIS liczy prognozę na danych, na których się uczył.
 - Okres testowy (372 dni, ANFIS ich nie widział): układ hybrydowy 13% / 87% / 0%, sam Mamdani 11% / 88% / 1%.
   Średnia różnica rekomendacji 1,5 punktu, różnica powyżej 20 punktów w 8 dniach, inna decyzja w 10 dniach.
+- Czy rady się opłacają (okres testowy, start 100, bez prowizji; po „kup” wchodzimy w BTC, po „sprzedaj”
+  wychodzimy): układ hybrydowy 62,1, sam Mamdani 61,7, „kup na początku i trzymaj” 70,1. Po sygnale „kup” cena
+  zmieniała się w 30 dni średnio o −5,3% (41 sygnałów), a przeciętnie o −1,4%. Rekomendacje nie dają przewagi nad
+  pasywnym trzymaniem, co trafia do wniosków jako ograniczenie.
 
 Wnioski do strojenia: sprawdzić inne ustawienia uczenia ANFIS i zawęzić zbiory zmiennej „zmienność”
 w systemie Mamdani, żeby prognoza miała realny wpływ na decyzję. Każdą próbę zapisać w `docs/STROJENIE.md`.

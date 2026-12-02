@@ -1,32 +1,29 @@
-"""Rysuje grafiki do prezentacji, których nie tworzy MATLAB.
-
-Uruchomienie z głównego folderu repozytorium:
-    python prezentacja/generuj_grafiki.py
-
-Wyniki trafiają do prezentacja/grafiki/. Wymaga biblioteki matplotlib.
-
-Liczby na wykresie błędów pochodzą z ostatniego uruchomienia `demo_anfis` w MATLAB-ie.
-Po każdym strojeniu trzeba je tutaj poprawić ręcznie.
-"""
-
+import sys
 from pathlib import Path
 
 import matplotlib
 
-matplotlib.use("Agg")
+POKAZ = "--pokaz" in sys.argv
+if not POKAZ:
+    matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
 FOLDER = Path(__file__).parent / "grafiki"
 FOLDER.mkdir(exist_ok=True)
 
-# Kolory wspólne dla całej prezentacji.
-TLO = "#141416"  # tło kart na slajdach
+
+def zamknij(fig):
+    if not POKAZ:
+        plt.close(fig)
+
+
+TLO = "#141416"
 ATRAMENT = "#ECEBE6"
 SZARY = "#9A988F"
 JASNY = "#34343A"
-ZLOTO = "#C9A24D"  # Mamdani, „kup”
-FIOLET = "#9B8AF0"  # ANFIS, „sprzedaj”
+ZLOTO = "#C9A24D"
+FIOLET = "#9B8AF0"
 
 plt.rcParams.update({
     "font.family": "DejaVu Sans", "font.size": 12, "text.color": ATRAMENT,
@@ -36,7 +33,6 @@ plt.rcParams.update({
 
 
 def ramka(ax, x, y, w, h, tytul, opis="", kolor=SZARY, tlo=TLO, gruba=False, tekst=1.0):
-    """Prostokąt z tytułem i opcjonalnym opisem pod spodem."""
     ax.add_patch(
         FancyBboxPatch(
             (x, y), w, h, boxstyle="round,pad=0,rounding_size=0.12",
@@ -85,7 +81,6 @@ def architektura():
     strzalka(ax, (5.1, 2.5), (8.6, 2.5))
     for y in (1.65, 1.1, 0.55):
         strzalka(ax, (5.1, y), (5.8, y))
-    # Prognoza z ANFIS: w prawo, a potem w górę do systemu Mamdani.
     ax.plot([7.7, 8.95], [1.1, 1.1], color=SZARY, linewidth=1.3)
     strzalka(ax, (8.95, 1.1), (8.95, 2.3))
     strzalka(ax, (10.3, 2.3), (10.3, 1.45))
@@ -94,20 +89,18 @@ def architektura():
     ax.text(7.8, 1.2, "prognoza\nzmienności", ha="left", va="bottom", fontsize=10.5, color=SZARY)
 
     fig.savefig(FOLDER / "architektura.png", dpi=200, bbox_inches="tight")
-    plt.close(fig)
+    zamknij(fig)
 
 
 def wejscia_wyjscia():
-    """Przepływ zmiennych: skąd pochodzą, jaki mają zakres i jednostkę, dokąd trafiają."""
     fig, ax = plt.subplots(figsize=(16.4, 5.6))
     ax.set_xlim(0, 16.4)
     ax.set_ylim(0, 5.6)
     ax.axis("off")
-    T = 1.25  # powiększenie tekstu w ramkach
+    T = 1.25
 
     ramka(ax, 0.1, 2.25, 2.5, 1.2, "Świece dzienne", "Binance, 2525 dni", tekst=1.1)
 
-    # Pięć wskaźników: nazwa, zakres z jednostką i sposób pozyskania.
     zmienne = [
         ("RSI z 14 dni", "0 do 100 punktów", "z cen zamknięcia", 4.5),
         ("Trend", "−30 do +30%", "cena względem średniej z 50 dni", 3.45),
@@ -125,7 +118,6 @@ def wejscia_wyjscia():
         ax.text(3.45, y + 0.25, zrodlo, ha="left", va="center", fontsize=11.5, color=SZARY)
         strzalka(ax, (8.55, y + 0.45), (9.25, y + 0.45) if y < 3 else (11.8, y + 0.45))
 
-    # Od świec do wskaźników: wspólny pień i osobna strzałka do każdego wskaźnika.
     srodki = [y + 0.45 for _, _, _, y in zmienne]
     ax.plot([2.6, 2.9], [2.85, 2.85], color=SZARY, linewidth=1.3)
     ax.plot([2.9, 2.9], [min(srodki), max(srodki)], color=SZARY, linewidth=1.3)
@@ -136,23 +128,20 @@ def wejscia_wyjscia():
     ramka(ax, 11.8, 3.3, 1.9, 2.2, "Mamdani", "27 reguł", kolor=ZLOTO, tlo="#2A2415", gruba=True, tekst=T)
     ramka(ax, 13.45, 0.7, 2.85, 1.6, "Rekomendacja", "−100 do +100\npunktów", tekst=T)
 
-    # Prognoza z ANFIS trafia do Mamdani jako trzecie wejście.
     ax.plot([11.15, 12.75], [1.65, 1.65], color=SZARY, linewidth=1.3)
     strzalka(ax, (12.75, 1.65), (12.75, 3.3))
     ax.text(11.28, 1.78, "prognoza", ha="left", va="bottom", fontsize=12, color=SZARY)
     ax.text(11.28, 1.52, "0 do 15% ceny", ha="left", va="top", fontsize=12, color=ZLOTO)
 
-    # Wynik systemu.
     ax.plot([13.7, 14.85], [4.4, 4.4], color=SZARY, linewidth=1.3)
     strzalka(ax, (14.85, 4.4), (14.85, 2.3))
     ax.text(15.0, 3.35, "dla\ninwestora", ha="left", va="center", fontsize=12, color=SZARY)
 
     fig.savefig(FOLDER / "wejscia_wyjscia.png", dpi=200, bbox_inches="tight")
-    plt.close(fig)
+    zamknij(fig)
 
 
 def wskazniki():
-    """Pięć wskaźników: jak je liczymy i co znaczą."""
     import textwrap
 
     karty = [
@@ -203,11 +192,10 @@ def wskazniki():
         ax.text(lewo + 0.85, 0.42, cel, ha="left", va="center", fontsize=10.5, color=kolor, fontweight="bold")
 
     fig.savefig(FOLDER / "wskazniki.png", dpi=200, bbox_inches="tight")
-    plt.close(fig)
+    zamknij(fig)
 
 
 def baza_regul():
-    # Te same tabele co w matlab/zbuduj_mamdani.m: S = sprzedaj, T = trzymaj, K = kup.
     tabele = {
         "zmienność NISKA": ["TKK", "TTK", "SST"],
         "zmienność ŚREDNIA": ["TKK", "TTK", "STT"],
@@ -242,7 +230,7 @@ def baza_regul():
         ax.set_title("trend", fontsize=11, color=SZARY, pad=22)
     fig.tight_layout()
     fig.savefig(FOLDER / "baza_regul.png", dpi=200, bbox_inches="tight")
-    plt.close(fig)
+    zamknij(fig)
 
 
 def bledy_prognozy():
@@ -267,7 +255,7 @@ def bledy_prognozy():
     ax.set_xlabel("błąd RMSE na danych testowych [punkty procentowe]", fontsize=11, color=SZARY)
     fig.tight_layout()
     fig.savefig(FOLDER / "bledy_prognozy.png", dpi=200, bbox_inches="tight")
-    plt.close(fig)
+    zamknij(fig)
 
 
 if __name__ == "__main__":
@@ -277,3 +265,6 @@ if __name__ == "__main__":
     baza_regul()
     bledy_prognozy()
     print("Zapisano grafiki w", FOLDER)
+    if POKAZ:
+        plt.show()
+

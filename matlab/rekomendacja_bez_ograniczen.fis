@@ -1,0 +1,73 @@
+[System]
+Name='rekomendacja_bez_ograniczen'
+Type='mamdani'
+Version=2.0
+NumInputs=3
+NumOutputs=1
+NumRules=27
+AndMethod='min'
+OrMethod='max'
+ImpMethod='min'
+AggMethod='max'
+DefuzzMethod='centroid'
+
+[Input1]
+Name='RSI'
+Range=[0 100]
+NumMFs=3
+MF1='wyprzedany':'trapmf',[0 0 30 45]
+MF2='neutralny':'trimf',[30 50 70]
+MF3='wykupiony':'trapmf',[55 70 100 100]
+
+[Input2]
+Name='trend'
+Range=[-30 30]
+NumMFs=3
+MF1='spadkowy':'trapmf',[-30 -30 -15 0]
+MF2='boczny':'trimf',[-10 0 10]
+MF3='wzrostowy':'trapmf',[0 15 30 30]
+
+[Input3]
+Name='zmienność'
+Range=[0 15]
+NumMFs=3
+MF1='niska':'trapmf',[0 0 2 4]
+MF2='średnia':'trimf',[2 5 8]
+MF3='wysoka':'trapmf',[6 10 15 15]
+
+[Output1]
+Name='rekomendacja'
+Range=[-100 100]
+NumMFs=3
+MF1='sprzedaj':'trapmf',[-100 -100 -60 -10]
+MF2='trzymaj':'trimf',[-40 0 40]
+MF3='kup':'trapmf',[10 60 100 100]
+
+[Rules]
+1 1 1, 2 (1) : 1
+1 2 1, 3 (1) : 1
+1 3 1, 3 (1) : 1
+2 1 1, 1 (1) : 1
+2 2 1, 2 (1) : 1
+2 3 1, 3 (1) : 1
+3 1 1, 1 (1) : 1
+3 2 1, 1 (1) : 1
+3 3 1, 2 (1) : 1
+1 1 2, 2 (1) : 1
+1 2 2, 3 (1) : 1
+1 3 2, 3 (1) : 1
+2 1 2, 1 (1) : 1
+2 2 2, 2 (1) : 1
+2 3 2, 3 (1) : 1
+3 1 2, 1 (1) : 1
+3 2 2, 1 (1) : 1
+3 3 2, 2 (1) : 1
+1 1 3, 2 (1) : 1
+1 2 3, 3 (1) : 1
+1 3 3, 3 (1) : 1
+2 1 3, 1 (1) : 1
+2 2 3, 2 (1) : 1
+2 3 3, 3 (1) : 1
+3 1 3, 1 (1) : 1
+3 2 3, 1 (1) : 1
+3 3 3, 2 (1) : 1

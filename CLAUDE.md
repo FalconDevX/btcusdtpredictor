@@ -1,4 +1,4 @@
-# Instrukcje dla Claude
+﻿# Instrukcje dla Claude
 
 To repo zespołowego projektu zaliczeniowego (3 osoby) z przedmiotu „Inżynieria wiedzy i systemy ekspertowe”:
 rozmyty system wspomagania decyzji dla BTC/USDT, zbudowany jako hybryda ANFIS + Mamdani.
@@ -27,7 +27,9 @@ rozmyty system wspomagania decyzji dla BTC/USDT, zbudowany jako hybryda ANFIS + 
   ze wskazaniem źródła i zakresu dat.
 - **Projekt musi się uruchamiać.** Po każdej zmianie sprawdź, że całość działa od zera według README,
   i aktualizuj README, gdy zmienia się sposób uruchomienia.
-- **Język:** dokumentacja, komentarze i komunikaty commitów po polsku.
+- **Bez komentarzy w kodzie.** Kod nie ma komentarzy (decyzja zespołu z 2 grudnia 2026). Wyjaśnienia
+  trafiają do README, `docs/` i prezentacji. Wyjątkiem są dyrektywy narzędzi, np. `eslint-disable`.
+- **Język:** dokumentacja i komunikaty commitów po polsku.
 - **Git:** pracuj na gałęziach i commituj małymi krokami. Nie nadpisuj historii na `main`.
   Repo jest publiczne, więc nie commituj kluczy API ani danych osobowych.
 
@@ -47,7 +49,7 @@ rozmyty system wspomagania decyzji dla BTC/USDT, zbudowany jako hybryda ANFIS + 
   Wskaźniki wczytuje z pliku policzonego w Pythonie. Szczegóły niżej.
 
 - `prezentacja/` — prezentacja na szablonie prowadzącej. `zbuduj_prezentacje.py` tworzy plik
-  `Prezentacja_FIS_BTCUSDT.pptx` (13 slajdów), a `generuj_grafiki.py` rysuje schemat architektury,
+  `Prezentacja_FIS_BTCUSDT.pptx` (15 slajdów i 6 w dodatku na pytania), a `generuj_grafiki.py` rysuje schemat architektury,
   tabele reguł i wykres błędów. Liczby na slajdach są wpisane w skrypcie: po każdym strojeniu systemu
   trzeba je poprawić i zbudować prezentację ponownie. Na slajdach zostały do uzupełnienia nazwiska
   i podział pracy.
@@ -67,6 +69,9 @@ Cały kod systemu rozmytego leży w jednym folderze `matlab/`, żeby dało się 
 | `rekomendacja_hybrydowa.m` | Układ hybrydowy: ANFIS przewiduje zmienność na jutro, Mamdani dostaje ją z RSI i trendem i zwraca rekomendację. |
 | `demo_hybryda.m` | Cały system: symulacja na historii, porównanie z samym Mamdanim na okresie testowym, rekomendacja dla ostatniego dnia. |
 | `rysuj_dzwony.m` | Rysuje zbiory ANFIS (krzywe Gaussa) z odczytem przynależności dla ostatniego dnia testowego. |
+| `zapisz_wykres.m` | Nadaje wykresowi styl prezentacji, zapisuje go jako `.png` i `.fig` i włącza przybliżanie oraz obracanie. |
+| `wlacz_interakcje.m` | Włącza w oknie przybliżanie i przesuwanie, a na wykresach 3D obracanie myszą. |
+| `pokaz_wykresy.m` | Otwiera zapisane pliki `.fig` z `wykresy/` (wszystkie albo według wzorca, np. `pokaz_wykresy anfis_*`). |
 
 Stan na 1 grudnia 2026 (wszystkie skrypty uruchomione w MATLAB-ie R2026b z Fuzzy Logic Toolbox):
 
@@ -74,6 +79,8 @@ Stan na 1 grudnia 2026 (wszystkie skrypty uruchomione w MATLAB-ie R2026b z Fuzzy
 - **Mamdani:** wszystkie 6 scenariuszy z `demo_mamdani` daje oczekiwany odczyt.
 - **Układ hybrydowy** (`demo_hybryda`, od 1 grudnia 2026 to główny przebieg): Mamdani dostaje prognozę
   zmienności z ANFIS. Na całej historii „kup” 21% dni, „trzymaj” 77%, „sprzedaj” 2% (sam Mamdani: 20/76/4).
+- **Rady systemu się nie opłacają:** na okresie testowym słuchanie układu daje 62,1 ze 100, a „kup i trzymaj”
+  70,1 (`demo_hybryda`, sekcja 6, wykres `ocena_strategii.png`). Prezentacja mówi o tym wprost.
 - **ANFIS:** błąd RMSE na danych testowych 1,86 punktu procentowego. To lepiej niż prognozy naiwne
   („jutro = dziś” 2,19; „jutro = średnia z 14 dni” 1,98), ale minimalnie gorzej niż zwykła regresja
   liniowa (1,84).
